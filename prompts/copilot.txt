@@ -1,0 +1,1 @@
+Build https://github.com/3am-engineer/3am_S3Dock in my local development environment. Use a fresh project folder, check the platform-specific prerequisites in the README, and run npm ci and npm run build:desktop. Locate the output under src-tauri/target/release/bundle and tell me how to open it. If this session only has a cloud runner, walk me through the same commands locally.

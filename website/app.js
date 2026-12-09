@@ -1165,4 +1165,23 @@ print(json.dumps(workspace, indent=2))`,
 
   renderColorStudio();
 
+  for (const button of document.querySelectorAll('.copy-prompt')) {
+    button.hidden = false;
+    button.addEventListener('click', async () => {
+      const panel = button.closest('.prompt-panel');
+      const text = panel.querySelector('.prompt-text');
+      const status = panel.querySelector('.copy-status');
+      try {
+        await navigator.clipboard.writeText(text.textContent);
+        status.textContent = 'Copied.';
+      } catch {
+        const range = document.createRange();
+        range.selectNodeContents(text);
+        const selection = window.getSelection();
+        selection.removeAllRanges();
+        selection.addRange(range);
+        status.textContent = 'Prompt selected. Use your system copy command.';
+      }
+    });
+  }
 })();

@@ -1,0 +1,1 @@
+Use the editor terminal to build 3am_S3Dock from https://github.com/3am-engineer/3am_S3Dock. If this is a different project, clone S3Dock into a new folder and work there. Check the README for my platform's prerequisites, run npm ci and npm run build:desktop, then show me the generated installer or app in the build directory. Preserve any edits in my current project.

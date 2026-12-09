@@ -1,0 +1,1 @@
+Use a terminal on my computer to build 3am_S3Dock from https://github.com/3am-engineer/3am_S3Dock. Identify the host OS and check the build prerequisites in the README. Work in a fresh checkout, run npm ci and npm run build:desktop, then verify the package exists and report its full path. If your terminal runs on another host, give me the commands for my own machine instead.

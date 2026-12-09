@@ -870,11 +870,17 @@
             />
             <h2>Build <em>3am_S3Dock</em><br />on your computer.</h2>
             <p class="download-lead">Install Node.js 22.13 or newer, npm, and Rust 1.94.1 or newer. Choose your platform for the native tools and package format.</p>
+            <section class="build-prompts" id="ai-build" aria-labelledby="ai-build-heading">
+              <h3 id="ai-build-heading">Build with your AI client</h3>
+              <p>Choose a prompt and paste it into a session on the computer where you want the app.</p>
+              <!-- build-client-picker -->
+              <a href="https://github.com/3am-engineer/3am_S3Dock/tree/main/prompts">Browse all build prompts on GitHub</a>
+            </section>
             <div class="build-platforms">
-              <details><summary>Windows <span>Setup executable</span></summary><p>Install Visual Studio Build Tools with Desktop development with C++ and the Windows SDK, the MSVC Rust toolchain, WebView2, CMake and NASM. Make CMake and NASM available on PATH. Find the installer under <code>bundle/nsis/</code>.</p></details>
-              <details><summary>Linux <span>Debian package</span></summary><p>On Ubuntu 24.04, install the native libraries and unzip. Find the package under <code>bundle/deb/</code>.</p><pre><code>sudo apt update
-sudo apt install build-essential cmake pkg-config libwebkit2gtk-4.1-dev libssl-dev libayatana-appindicator3-dev librsvg2-dev libxdo-dev libwayland-dev unzip</code></pre></details>
-              <details><summary>macOS <span>App and disk image</span></summary><p>Run <code>xcode-select --install</code> for the Xcode Command Line Tools and install CMake. Find the app under <code>bundle/macos/</code> and disk image under <code>bundle/dmg/</code>.</p></details>
+              <details data-build-os="windows"><summary>Windows <span>Setup executable</span></summary><p>Install Visual Studio Build Tools with Desktop development with C++ and the Windows SDK, the MSVC Rust toolchain, WebView2, CMake and NASM. Make CMake and NASM available on PATH. Find the installer under <code>bundle/nsis/</code>.</p><p><a href="./source/build-desktop.ps1" download>Download the Windows build script</a>, then run <code>.\build-desktop.ps1</code> in its folder.</p></details>
+              <details data-build-os="linux"><summary>Linux <span>Debian package</span></summary><p>On Ubuntu 24.04, install the native libraries and unzip. Find the package under <code>bundle/deb/</code>.</p><pre><code>sudo apt update
+sudo apt install build-essential cmake pkg-config libwebkit2gtk-4.1-dev libssl-dev libayatana-appindicator3-dev librsvg2-dev libxdo-dev libwayland-dev unzip</code></pre><p><a href="./source/build-desktop.sh" download>Download the Linux build script</a>, then run <code>sh build-desktop.sh</code> in its folder.</p></details>
+              <details data-build-os="macos"><summary>macOS <span>App and disk image</span></summary><p>Run <code>xcode-select --install</code> for the Xcode Command Line Tools and install CMake. Find the app under <code>bundle/macos/</code> and disk image under <code>bundle/dmg/</code>.</p><p><a href="./source/build-desktop.sh" download>Download the macOS build script</a>, then run <code>sh build-desktop.sh</code> in its folder.</p></details>
             </div>
             <div class="dl-grid">
               <a class="dl-card dl-card-primary" href="./source/build-from-source.mjs" download><h3>Build with the script</h3><p>Save the builder, open a terminal in that folder, and run <code>node build-from-source.mjs</code>. It verifies the source checksum and prints the package location.</p><span class="dl-action mono">Download build script ↓</span></a>
@@ -910,6 +916,7 @@ sudo apt install build-essential cmake pkg-config libwebkit2gtk-4.1-dev libssl-d
           <div class="footer-col">
             <h4 class="mono">Get S3Dock</h4>
             <a href="#download">Build instructions</a>
+            <a href="#ai-build">AI build prompts</a>
             <a href="./source/3am_S3Dock.zip">Source ZIP</a>
             <a href="https://github.com/3am-engineer/3am_S3Dock/blob/main/CONTRIBUTING.md">Contributing guide</a>
           </div>

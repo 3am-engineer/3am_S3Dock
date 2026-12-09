@@ -27,9 +27,30 @@ sudo apt install build-essential cmake pkg-config libwebkit2gtk-4.1-dev libssl-d
 
 See the [Tauri platform setup guide](https://v2.tauri.app/start/prerequisites/) for toolchain installation and other Linux distributions. The Linux installer target in this project is Debian format. For another distribution with the required libraries, use `npm run tauri -- build --no-bundle -- --locked` to produce the native executable.
 
+### Build with an AI client
+
+Open your client’s prompt, copy the file contents, and paste them into a session on your computer. The [website prompt picker](https://s3dock.3am.engineer/#ai-build) also has a one-click copy button.
+
+<a href="prompts/claude.txt"><img src="website/assets/clients/claude.svg" width="20" height="20" alt=""> Claude Code</a> · <a href="prompts/codex.txt"><img src="website/assets/clients/codex.svg" width="20" height="20" alt=""> Codex</a> · <a href="prompts/cursor.txt"><img src="website/assets/clients/cursor.svg" width="20" height="20" alt=""> Cursor</a> · <a href="prompts/hermes.txt"><img src="website/assets/clients/hermes.svg" width="20" height="20" alt=""> Hermes Agent</a> · <a href="prompts/gemini.txt"><img src="website/assets/clients/gemini.svg" width="20" height="20" alt=""> Gemini CLI</a> · <a href="prompts/copilot.txt"><img src="website/assets/clients/copilot.svg" width="20" height="20" alt=""> GitHub Copilot</a> · [Other clients](prompts/general.txt)
+
+A prompt you can paste into any client:
+
+```text
+Build 3am_S3Dock on my computer. Use the official source at https://github.com/3am-engineer/3am_S3Dock and its README to check the tools required for my OS. If you have a local terminal, clone into a fresh folder, run npm ci and npm run build:desktop, and tell me the full path to the package you verified exists. If you only have chat or a remote sandbox, give me the commands to run locally. A build needs no storage credentials.
+```
+
 ### Download and build
 
-Download the [standalone build script](https://s3dock.3am.engineer/source/build-from-source.mjs). Open a terminal in the folder where you saved it and run:
+After installing the prerequisites above, download the script for your OS and run it from the folder where you saved it.
+
+| Platform | Download | Run | Download and verify source only |
+| --- | --- | --- | --- |
+| macOS or Linux | [Shell script](https://s3dock.3am.engineer/source/build-desktop.sh) | `sh build-desktop.sh` | `sh build-desktop.sh --download-only` |
+| Windows | [PowerShell script](https://s3dock.3am.engineer/source/build-desktop.ps1) | `.\build-desktop.ps1` | `.\build-desktop.ps1 -DownloadOnly` |
+
+Both scripts fetch the project’s Node.js builder over HTTPS and run it in your current folder. The shell script uses curl. On Windows, if PowerShell marks the downloaded script as blocked, review it before using `Unblock-File .\build-desktop.ps1` in accordance with your machine’s policy.
+
+Alternatively, download the [standalone build script](https://s3dock.3am.engineer/source/build-from-source.mjs). Open a terminal in the folder where you saved it and run:
 
 ```sh
 node build-from-source.mjs

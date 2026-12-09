@@ -1,0 +1,1 @@
+Help me build the native 3am_S3Dock app using https://github.com/3am-engineer/3am_S3Dock. In a local terminal, check my OS and the prerequisites listed in the README, clone to a fresh folder, and run npm ci followed by npm run build:desktop. Give me the path and filename of the resulting package, or the first failing command and what I need to fix.

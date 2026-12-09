@@ -4,3 +4,7 @@
   Content-Disposition: attachment; filename="build-from-source.mjs"
 /source/3am_S3Dock.zip
   Content-Disposition: attachment; filename="3am_S3Dock.zip"
+/source/build-desktop.sh
+  Content-Disposition: attachment; filename="build-desktop.sh"
+/source/build-desktop.ps1
+  Content-Disposition: attachment; filename="build-desktop.ps1"
