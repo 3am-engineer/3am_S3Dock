@@ -1,0 +1,40 @@
+{
+  "name": "3am-s3dock",
+  "version": "0.8.1",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite --host 127.0.0.1 --port 1420 --strictPort",
+    "build": "tsc -b && vite build",
+    "preview": "vite preview --host 127.0.0.1 --port 1420",
+    "tauri": "tauri",
+    "build:desktop": "tauri build -- --locked",
+    "desktop": "tauri dev",
+    "package": "bash scripts/package-macos.sh",
+    "test": "vitest run",
+    "format": "prettier --write src vite.config.ts",
+    "predev": "node scripts/sync-pdf-assets.mjs",
+    "prebuild": "node scripts/check-bootstrap-url.mjs && node scripts/sync-pdf-assets.mjs"
+  },
+  "dependencies": {
+    "@tauri-apps/api": "^2.10.1",
+    "@tauri-apps/plugin-clipboard-manager": "^2.3.2",
+    "lucide-react": "^0.577.0",
+    "pdfjs-dist": "^6.5.438",
+    "react": "^19.2.0",
+    "react-dom": "^19.2.0",
+    "yaml": "^2.9.1"
+  },
+  "devDependencies": {
+    "@tauri-apps/cli": "^2.10.0",
+    "@types/node": "^22.20.5",
+    "@types/react": "^19.2.0",
+    "@types/react-dom": "^19.2.0",
+    "@vitejs/plugin-react": "^5.0.0",
+    "prettier": "^3.10.1",
+    "typescript": "~5.9.3",
+    "vite": "^7.3.1",
+    "vitest": "^4.0.18"
+  },
+  "license": "MIT"
+}

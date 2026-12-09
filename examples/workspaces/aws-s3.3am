@@ -1,0 +1,18 @@
+kind: 3am.dock.workspace
+version: 1
+name: Team assets
+connections:
+  - id: team-assets
+    name: Team assets storage
+    provider: AWS S3
+    endpoint: https://s3.eu-central-1.amazonaws.com
+    region: eu-central-1
+    buckets:
+      - example-assets
+    credentials:
+      accessKey: YOUR_ACCESS_KEY_ID
+      secretKey: YOUR_SECRET_ACCESS_KEY
+      # sessionToken: YOUR_SESSION_TOKEN
+      # expiresAt: "2099-01-01T00:00:00Z"
+    pathStyle: true
+    allowInsecure: false

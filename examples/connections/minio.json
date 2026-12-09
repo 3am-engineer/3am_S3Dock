@@ -1,0 +1,12 @@
+{
+  "name": "My MinIO",
+  "provider": "MinIO",
+  "endpoint": "http://localhost:9000",
+  "region": "us-east-1",
+  "accessKey": "YOUR_ACCESS_KEY_ID",
+  "secretKey": "YOUR_SECRET_ACCESS_KEY",
+  "sessionToken": "",
+  "bucket": "",
+  "pathStyle": true,
+  "allowInsecure": true
+}

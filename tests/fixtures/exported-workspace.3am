@@ -1,0 +1,25 @@
+{
+  "kind": "3am.dock.workspace",
+  "version": 1,
+  "name": "Workspace",
+  "connections": [
+    {
+      "id": "connection-1",
+      "name": "Sample",
+      "provider": "AWS S3",
+      "endpoint": "https://s3.eu-central-1.amazonaws.com",
+      "region": "eu-central-1",
+      "buckets": [
+        "sample"
+      ],
+      "credentials": {
+        "accessKey": "test-access",
+        "secretKey": "test-secret",
+        "sessionToken": "test-token",
+        "expiresAt": "2099-01-01T00:00:00Z"
+      },
+      "pathStyle": true,
+      "allowInsecure": false
+    }
+  ]
+}

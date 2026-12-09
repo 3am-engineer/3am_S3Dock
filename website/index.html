@@ -1,0 +1,934 @@
+<!doctype html>
+<html lang="en" data-theme="3am">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>3am_S3Dock — Free Native S3 Explorer by 3am.engineer</title>
+    <link rel="canonical" href="https://s3dock.3am.engineer/" />
+    <meta
+      name="description"
+      content="3am_S3Dock by 3am.engineer is a free, fast, native S3-compatible desktop explorer for Windows, Linux, and macOS. Dual matching panes, cross-bucket streaming, instant video & PDF previews, and portable .3am workspaces—with zero telemetry."
+    />
+    <meta property="og:title" content="3am_S3Dock — Local files. Every bucket." />
+    <meta
+      property="og:description"
+      content="A free native S3 desktop explorer crafted by 3am.engineer. Browse local folders and six S3 providers side by side, stream previews in-app, and copy across buckets."
+    />
+    <meta property="og:url" content="https://s3dock.3am.engineer/" />
+    <link rel="icon" type="image/png" href="./assets/s3dock-icon.png" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Geist+Mono:wght@400;500;600&family=Geist:wght@400;500;600;700;800&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="./styles.css" />
+  </head>
+  <body>
+    <!-- Cinematic Daylight Atmospheric World (Pointer + Scroll Reactive) -->
+    <div class="sky-world" id="sky-world" aria-hidden="true">
+      <div class="sky-grid" data-parallax="0.18"></div>
+      <div class="sky-orb sky-orb-primary" id="sky-orb-primary" data-parallax="0.45"></div>
+      <div class="sky-orb sky-orb-teal" data-parallax="0.28"></div>
+      <div class="sky-horizon-layer layer-back" data-parallax="0.14"></div>
+      <div class="sky-horizon-layer layer-front" data-parallax="0.26"></div>
+      <div class="paper-grain"></div>
+    </div>
+
+    <!-- Top Navigation (Morphs into Floating Frosted Capsule on Scroll) -->
+    <header class="site-nav" id="site-nav">
+      <div class="nav-shell">
+        <div class="nav-brand-group">
+          <a href="#top" class="brand-link" aria-label="3am_S3Dock home">
+            <img
+              src="./assets/s3dock-logo.png"
+              alt="3am_S3Dock"
+              class="nav-logo-img"
+              height="30"
+            />
+          </a>
+          <span class="brand-sep" aria-hidden="true">/</span>
+          <a
+            href="https://3am.engineer"
+            target="_blank"
+            rel="noopener"
+            class="studio-pill mono"
+          >
+            by 3am.engineer
+          </a>
+        </div>
+
+        <nav class="nav-links mono" aria-label="Primary navigation">
+          <a href="#explorer">Interactive App</a>
+          <a href="#tour">Tour</a>
+          <a href="#providers">Providers</a>
+          <a href="#workspaces">.3am Files</a>
+          <a href="#security">Safety</a>
+          <a href="#studio">3am.engineer</a>
+        </nav>
+
+        <div class="nav-actions">
+          <span class="nav-clock mono" id="nav-clock" title="3am engineering time">
+            <span class="signal-dot"></span>
+            v0.8.1 · FREE
+          </span>
+          <a href="#download" class="btn btn-dark btn-sm">
+            Build from source
+            <svg viewBox="0 0 16 16" fill="none" aria-hidden="true">
+              <path
+                d="M8 2.5v7.75m0 0 3-3m-3 3-3-3M2.5 12.5h11"
+                stroke="currentColor"
+                stroke-width="1.6"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              />
+            </svg>
+          </a>
+        </div>
+        <div class="nav-progress" id="nav-progress" aria-hidden="true"></div>
+      </div>
+    </header>
+
+    <main id="top">
+      <!-- HERO SECTION -->
+      <section class="hero">
+        <div class="container hero-grid">
+          <div class="hero-copy">
+            <div class="eyebrow-row reveal">
+              <span class="eyebrow-rule"></span>
+              <span class="eyebrow mono">S3DOCK.3AM.ENGINEER · BY 3AM.ENGINEER</span>
+            </div>
+
+            <h1 class="hero-title reveal" style="--delay: 70ms">
+              Local files.<br />
+              <em>Every bucket.</em>
+            </h1>
+
+            <p class="hero-lead reveal" style="--delay: 140ms">
+              <strong>3am_S3Dock</strong> is a free, native S3 desktop explorer built by
+              <a href="https://3am.engineer" target="_blank" rel="noopener" class="inline-link">3am.engineer</a>.
+              Explore local folders and six S3-compatible providers side by side, stream 4K video
+              and PDF previews right inside the window, and copy directly across clouds—without
+              Electron bloat, accounts, or credentials touching disk.
+            </p>
+
+            <div class="hero-actions reveal" style="--delay: 210ms">
+              <a href="#download" class="btn btn-dark btn-lg">
+                <svg viewBox="0 0 20 20" fill="none" aria-hidden="true">
+                  <path
+                    d="M10 3.25v9.5m0 0 3.75-3.75M10 12.75 6.25 9M3.5 15.75h13"
+                    stroke="currentColor"
+                    stroke-width="1.8"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                  />
+                </svg>
+                Build for your desktop
+              </a>
+              <a href="#explorer" class="btn btn-surface btn-lg">
+                Try Live S3 Explorer
+                <span aria-hidden="true">↓</span>
+              </a>
+            </div>
+
+            <div class="hero-stats reveal" style="--delay: 280ms">
+              <div class="stat-col">
+                <strong class="mono">MIT</strong>
+                <span>$0 forever · no account</span>
+              </div>
+              <div class="stat-col">
+                <strong class="mono">3 platforms</strong>
+                <span>Native Rust + Tauri 2</span>
+              </div>
+              <div class="stat-col">
+                <strong class="mono">6 Providers</strong>
+                <span>S3 · R2 · MinIO · B2 · DO</span>
+              </div>
+              <div class="stat-col">
+                <strong class="mono">RAM-Only</strong>
+                <span>Keys never saved to disk</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Floating Kinetic Hardware Icon Composition (3am.engineer tactile dial feel) -->
+          <div class="hero-emblem-stage reveal" style="--delay: 160ms" id="hero-emblem-stage">
+            <div class="emblem-halo"></div>
+            <div class="emblem-ring ring-outer"></div>
+            <div class="emblem-ring ring-inner"></div>
+            <div class="emblem-float-card" id="emblem-float-card">
+              <img
+                src="./assets/s3dock-icon.png"
+                alt="3am_S3Dock drive icon"
+                class="emblem-drive-img"
+                width="200"
+                height="200"
+              />
+              <div class="emblem-readout mono">
+                <span><i class="signal-dot pulse"></i> BUCKET BUS READY</span>
+                <span>s3dock.3am.engineer</span>
+              </div>
+            </div>
+
+            <!-- Floating Micro-Telemetry Chips -->
+            <div class="float-chip chip-tl mono" data-float-depth="1.3">
+              <img src="./assets/providers/aws.svg" alt="" width="16" height="16" />
+              s3://prod-assets
+            </div>
+            <div class="float-chip chip-tr mono" data-float-depth="1.6">
+              <img src="./assets/providers/cloudflare.svg" alt="" width="16" height="16" />
+              r2://edge-media
+            </div>
+            <div class="float-chip chip-bl mono" data-float-depth="1.1">
+              <span class="chip-dot" style="background: #637ae5"></span>
+              HTTP 206 · 4K Stream
+            </div>
+            <div class="float-chip chip-br mono" data-float-depth="1.45">
+              <span class="chip-dot" style="background: #29973b"></span>
+              8 MiB Multipart · Verified
+            </div>
+          </div>
+        </div>
+
+        <!-- ================================================================
+             FAITHFUL INTERACTIVE 3am_S3Dock v0.8.1 DESKTOP EXPLORER STAGE
+             ================================================================ -->
+        <div class="explorer-stage-wrap container" id="explorer">
+          <div class="stage-toolbar reveal">
+            <div class="stage-toolbar-left">
+              <span class="mono stage-label">LIVE INTERACTIVE WORKSPACE</span>
+              <div class="segmented" role="tablist" aria-label="Pane combination">
+                <button class="seg-btn active" data-pane-mode="local-bucket" role="tab" aria-selected="true">
+                  Local ↔ Bucket
+                </button>
+                <button class="seg-btn" data-pane-mode="bucket-bucket" role="tab" aria-selected="false">
+                  Bucket ↔ Bucket
+                </button>
+                <button class="seg-btn" data-pane-mode="local-local" role="tab" aria-selected="false">
+                  Local ↔ Local
+                </button>
+              </div>
+            </div>
+
+            <div class="stage-toolbar-right">
+              <span class="stage-tip mono">
+                <i class="signal-dot"></i>
+                Drag files across panes · Click any file to preview
+              </span>
+              <div class="segmented" role="group" aria-label="App window theme">
+                <button class="seg-btn active" data-app-theme="light">Light</button>
+                <button class="seg-btn" data-app-theme="dark">Dark</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="app-scroll-stage" id="app-scroll-stage">
+            <div class="real-dock-app" id="real-dock-app" data-theme="light">
+              <!-- 52px 3am_S3Dock Header -->
+              <header class="rd-header">
+                <div class="rd-header-left">
+                  <div class="rd-traffic" aria-hidden="true">
+                    <span></span><span></span><span></span>
+                  </div>
+                  <button
+                    class="rd-icon-btn"
+                    id="rd-sidebar-toggle"
+                    type="button"
+                    title="Toggle connections sidebar"
+                    aria-label="Toggle connections sidebar"
+                  >
+                    <svg viewBox="0 0 18 18" fill="none">
+                      <rect x="2.2" y="3" width="13.6" height="12" rx="2" stroke="currentColor" stroke-width="1.4" />
+                      <path d="M6.5 3v12" stroke="currentColor" stroke-width="1.4" />
+                    </svg>
+                  </button>
+                  <div class="rd-brand-slot">
+                    <img src="./assets/s3dock-logo.png" alt="3am_S3Dock" class="rd-wordmark-img" />
+                  </div>
+                </div>
+
+                <div class="rd-header-actions">
+                  <span class="rd-live-pill">
+                    <i class="signal-dot"></i> Live connection
+                  </span>
+                  <button class="rd-btn" id="rd-import-btn" type="button">
+                    Import workspace
+                  </button>
+                  <button class="rd-btn rd-btn-primary" id="rd-connect-btn" type="button">
+                    + Connect storage
+                  </button>
+                  <button class="rd-btn" id="rd-theme-cycle" type="button" title="Toggle app theme">
+                    ◐ Theme
+                  </button>
+                </div>
+              </header>
+
+              <!-- Main 3-Column App Shell -->
+              <div class="rd-shell" id="rd-shell">
+                <!-- Left Sidebar (Connections, Favorites, Supported Providers) -->
+                <aside class="rd-sidebar" id="rd-sidebar" aria-label="Workspace connections">
+                  <div class="rd-ws-head">
+                    <div class="rd-ws-icon" aria-hidden="true">
+                      <svg viewBox="0 0 18 18" fill="none">
+                        <path d="M9 2.5 2.5 6 9 9.5 15.5 6 9 2.5Z" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round" />
+                        <path d="M2.5 9.5 9 13l6.5-3.5M2.5 12.5 9 16l6.5-3.5" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" />
+                      </svg>
+                    </div>
+                    <div>
+                      <strong>Team assets workspace</strong>
+                      <small>Local files. Every bucket.</small>
+                    </div>
+                  </div>
+
+                  <div class="rd-sb-label">CONNECTIONS</div>
+                  <div class="rd-conn-card active" data-select-bucket="aws">
+                    <div class="rd-conn-top">
+                      <img src="./assets/providers/aws.svg" alt="AWS" class="rd-prov-img" />
+                      <div>
+                        <strong>Design review</strong>
+                        <small>AWS S3 · eu-central-1</small>
+                      </div>
+                      <span class="rd-green-dot"></span>
+                    </div>
+                    <button class="rd-bucket-btn active" data-bucket-switch="explorer-qa" type="button">
+                      explorer-qa
+                    </button>
+                    <button class="rd-bucket-btn" data-bucket-switch="team-assets" type="button">
+                      team-assets
+                    </button>
+                  </div>
+
+                  <div class="rd-conn-card" data-select-bucket="r2">
+                    <div class="rd-conn-top">
+                      <img src="./assets/providers/cloudflare.svg" alt="R2" class="rd-prov-img" />
+                      <div>
+                        <strong>Edge Media</strong>
+                        <small>Cloudflare R2 · auto</small>
+                      </div>
+                      <span class="rd-green-dot"></span>
+                    </div>
+                    <button class="rd-bucket-btn" data-bucket-switch="media-cdn" type="button">
+                      media-cdn
+                    </button>
+                  </div>
+
+                  <div class="rd-sb-label">FAVORITES</div>
+                  <button class="rd-fav-btn" id="rd-fav-btn" type="button">
+                    <span>★</span> explorer-qa
+                  </button>
+
+                  <div class="rd-sb-label">SUPPORTED PROVIDERS</div>
+                  <div class="rd-provider-list">
+                    <div class="rd-prov-row"><img src="./assets/providers/aws.svg" alt="" />AWS S3</div>
+                    <div class="rd-prov-row"><img src="./assets/providers/cloudflare.svg" alt="" />Cloudflare R2</div>
+                    <div class="rd-prov-row"><img src="./assets/providers/minio.svg" alt="" />MinIO</div>
+                    <div class="rd-prov-row"><img src="./assets/providers/backblaze.svg" alt="" />Backblaze B2</div>
+                    <div class="rd-prov-row"><img src="./assets/providers/digitalocean.svg" alt="" />DigitalOcean Spaces</div>
+                    <div class="rd-prov-row"><span class="rd-custom-glyph">⇄</span>Custom endpoint</div>
+                  </div>
+                </aside>
+
+                <!-- Matching Dual Explorer Panes Area + Shared Transfers Shelf -->
+                <div class="rd-workspace-col">
+                  <div class="rd-panes-grid">
+                    <!-- LEFT PANE -->
+                    <section class="rd-pane" id="rd-pane-left" data-drop-side="left" aria-label="Left explorer pane">
+                      <div class="rd-pane-tabbar">
+                        <span class="rd-pane-kind" id="rd-left-kind">Local files</span>
+                        <span class="rd-pane-sub" id="rd-left-sub">Your computer</span>
+                        <div class="rd-view-switch">
+                          <button class="rd-mini-toggle" data-view-side="left" data-view="list" title="List view" type="button">☰</button>
+                          <button class="rd-mini-toggle active" data-view-side="left" data-view="grid" title="Grid view" type="button">⊞</button>
+                        </div>
+                      </div>
+                      <div class="rd-pane-loc">
+                        <div>
+                          <strong id="rd-left-title">Launch assets</strong>
+                          <small class="mono" id="rd-left-path">/Users/studio/Launch assets</small>
+                        </div>
+                        <span class="rd-pill-tag mono" id="rd-left-pill">LOCAL</span>
+                      </div>
+                      <div class="rd-pane-nav">
+                        <span class="rd-arrows" aria-hidden="true">← &nbsp;→ &nbsp;↑</span>
+                        <span class="rd-crumb" id="rd-left-crumb">Launch assets</span>
+                        <span class="rd-count mono" id="rd-left-count">8 items</span>
+                      </div>
+                      <div class="rd-pane-search">
+                        <input type="text" id="rd-left-search" placeholder="Search left pane..." aria-label="Search left pane" />
+                        <span class="rd-kbd mono">⌘K</span>
+                      </div>
+                      <div class="rd-pane-entries" id="rd-left-entries"></div>
+                      <div class="rd-pane-footer">
+                        <span class="mono" id="rd-left-sel">1 selected · 120.81 MB</span>
+                        <button class="rd-btn rd-btn-primary rd-btn-xs" id="rd-copy-lr" type="button">
+                          Copy selected →
+                        </button>
+                      </div>
+                    </section>
+
+                    <!-- Resizable Divider -->
+                    <div class="rd-divider" aria-hidden="true"><span></span></div>
+
+                    <!-- RIGHT PANE -->
+                    <section class="rd-pane" id="rd-pane-right" data-drop-side="right" aria-label="Right explorer pane">
+                      <div class="rd-pane-tabbar">
+                        <span class="rd-pane-kind rd-pane-kind-tab" id="rd-right-kind">explorer-qa</span>
+                        <span class="rd-pane-sub mono" id="rd-right-sub">S3 COMPATIBLE</span>
+                        <div class="rd-view-switch">
+                          <button class="rd-mini-toggle active" data-view-side="right" data-view="list" title="List view" type="button">☰</button>
+                          <button class="rd-mini-toggle" data-view-side="right" data-view="grid" title="Grid view" type="button">⊞</button>
+                        </div>
+                      </div>
+                      <div class="rd-pane-loc">
+                        <div>
+                          <strong id="rd-right-title">explorer-qa</strong>
+                          <small class="mono" id="rd-right-path">AWS S3 · eu-central-1 · S3-compatible API</small>
+                        </div>
+                        <span class="rd-pill-tag rd-pill-connected mono" id="rd-right-pill">● Connected</span>
+                      </div>
+                      <div class="rd-pane-nav">
+                        <span class="rd-arrows" aria-hidden="true">← &nbsp;→ &nbsp;↑</span>
+                        <span class="rd-crumb" id="rd-right-crumb">explorer-qa / 2026-launch</span>
+                        <span class="rd-count mono" id="rd-right-count">8 items</span>
+                      </div>
+                      <div class="rd-pane-search">
+                        <input type="text" id="rd-right-search" placeholder="Search bucket folder..." aria-label="Search right pane" />
+                        <span class="rd-kbd mono">⌘K</span>
+                      </div>
+                      <div class="rd-pane-entries" id="rd-right-entries"></div>
+                      <div class="rd-pane-footer">
+                        <span class="mono" id="rd-right-sel">1 selected · 1.34 MB</span>
+                        <button class="rd-btn rd-btn-xs" id="rd-copy-rl" type="button">
+                          ← Copy to left
+                        </button>
+                      </div>
+                    </section>
+                  </div>
+
+                  <!-- Shared Bottom Transfer Shelf (src/TransferShelf.tsx) -->
+                  <div class="rd-transfers" id="rd-transfers">
+                    <div class="rd-transfers-bar">
+                      <button class="rd-transfers-toggle" id="rd-transfers-toggle" type="button" aria-expanded="false">
+                        <span>↓</span>
+                        <strong>Transfers</strong>
+                        <span class="rd-badge-count mono" id="rd-tr-count">0</span>
+                        <span class="rd-chev" id="rd-tr-chev">▴</span>
+                      </button>
+                      <div class="rd-tr-tabs mono">
+                        <span class="active">All <b id="rd-tr-all">0</b></span>
+                        <span>Completed <b id="rd-tr-done">0</b></span>
+                        <span>Skipped <b id="rd-tr-skip">0</b></span>
+                        <span>Failed <b>0</b></span>
+                      </div>
+                      <button class="rd-clear-btn" id="rd-tr-clear" type="button">Clear finished</button>
+                    </div>
+                    <div class="rd-transfers-list" id="rd-transfers-list" hidden></div>
+                  </div>
+                </div>
+
+                <!-- Slide-Over Inspector Drawer (Details · Preview · Versions) -->
+                <aside class="rd-inspector" id="rd-inspector" aria-label="Object preview and metadata">
+                  <div class="rd-insp-head">
+                    <div class="rd-insp-tabs">
+                      <button class="rd-insp-tab" data-insp="details" type="button">Details</button>
+                      <button class="rd-insp-tab active" data-insp="preview" type="button">Preview</button>
+                      <button class="rd-insp-tab" data-insp="versions" type="button">Versions</button>
+                    </div>
+                    <button class="rd-insp-close" id="rd-insp-close" type="button" aria-label="Close inspector">×</button>
+                  </div>
+                  <div class="rd-insp-body" id="rd-insp-body"></div>
+                </aside>
+              </div>
+
+              <!-- Non-Blocking Copy Progress Panel (floating right bottom like src/theme.css .copy-progress) -->
+              <div class="rd-copy-progress" id="rd-copy-progress" hidden>
+                <div class="rd-cp-head">
+                  <i class="signal-dot pulse"></i>
+                  <strong id="rd-cp-title">Copying to explorer-qa</strong>
+                  <span class="mono" id="rd-cp-pct">0%</span>
+                </div>
+                <div class="rd-cp-track"><div class="rd-cp-fill" id="rd-cp-fill"></div></div>
+                <div class="rd-cp-sub mono" id="rd-cp-sub">Preparing recursive copy plan...</div>
+              </div>
+
+              <!-- Bottom Status Bar -->
+              <footer class="rd-statusbar mono">
+                <span><i class="signal-dot"></i> Connected · AWS S3 · eu-central-1</span>
+                <span>Credentials stay on your device · v0.8.1</span>
+              </footer>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- SCROLL-LIT MANIFESTO (3am.engineer editorial rhythm) -->
+      <section class="manifesto-section" id="manifesto">
+        <div class="container">
+          <div class="eyebrow-row reveal">
+            <span class="eyebrow-rule"></span>
+            <span class="eyebrow mono">WHY WE BUILT AN S3 EXPLORER</span>
+          </div>
+          <p class="manifesto-text" id="manifesto-text">
+            <span>Object storage shouldn’t feel like a sluggish 2009 web console.</span>
+            <span>Open a native desktop window.</span>
+            <span>Browse your Mac beside AWS, R2, and MinIO.</span>
+            <span>Click once to stream a 4K video or inspect a PDF locally.</span>
+            <span>Drag folders straight across providers.</span>
+            <span class="manifesto-accent">Close the dock, and your credentials vanish from memory.</span>
+          </p>
+        </div>
+      </section>
+
+      <!-- AUTO-ADVANCING 5-STEP CINEMATIC APP TOUR -->
+      <section class="section tour-section" id="tour">
+        <div class="container">
+          <div class="section-head reveal">
+            <div class="eyebrow-row">
+              <span class="eyebrow-rule"></span>
+              <span class="eyebrow mono">01 / INSIDE 3AM_S3DOCK</span>
+            </div>
+            <h2>Built for every bucket workflow.<br /><em>Zero friction.</em></h2>
+            <p>
+              Five core capabilities engineered in Rust and Tauri 2—replacing clumsy browser tabs,
+              ad-hoc shell scripts, and bloated 200 MB desktop wrappers.
+            </p>
+          </div>
+
+          <div class="tour-grid reveal" style="--delay: 100ms" id="tour-grid">
+            <div class="tour-steps" role="tablist" aria-label="S3Dock feature tour">
+              <button class="tour-step active" data-tour="0" role="tab" aria-selected="true">
+                <div class="tour-step-top">
+                  <span class="mono tour-num">01</span>
+                  <strong>Matching Dual Panes</strong>
+                </div>
+                <p>Local ↔ Bucket, Bucket ↔ Bucket, or Local ↔ Local. Drag items directly onto target folders.</p>
+                <div class="tour-bar"><i class="tour-bar-fill"></i></div>
+              </button>
+
+              <button class="tour-step" data-tour="1" role="tab" aria-selected="false">
+                <div class="tour-step-top">
+                  <span class="mono tour-num">02</span>
+                  <strong>Streamed Video &amp; Local PDF.js</strong>
+                </div>
+                <p>Single-click to stream MP4/MOV via signed range requests or read 32 MiB PDFs locally.</p>
+                <div class="tour-bar"><i class="tour-bar-fill"></i></div>
+              </button>
+
+              <button class="tour-step" data-tour="2" role="tab" aria-selected="false">
+                <div class="tour-step-top">
+                  <span class="mono tour-num">03</span>
+                  <strong>Cross-Provider Multipart Copy</strong>
+                </div>
+                <p>Stream AWS S3 straight into Cloudflare R2 with 8 MiB chunks, preserving custom metadata.</p>
+                <div class="tour-bar"><i class="tour-bar-fill"></i></div>
+              </button>
+
+              <button class="tour-step" data-tour="3" role="tab" aria-selected="false">
+                <div class="tour-step-top">
+                  <span class="mono tour-num">04</span>
+                  <strong>14 Custom File-Type Colors</strong>
+                </div>
+                <p>Instantly scan dense buckets with tuned icons plus per-extension color overrides.</p>
+                <div class="tour-bar"><i class="tour-bar-fill"></i></div>
+              </button>
+
+              <button class="tour-step" data-tour="4" role="tab" aria-selected="false">
+                <div class="tour-step-top">
+                  <span class="mono tour-num">05</span>
+                  <strong>Reviewed Deletion &amp; Versions</strong>
+                </div>
+                <p>Snapshot folder keys before deleting, inspect ETags &amp; delete markers, mint presigned links.</p>
+                <div class="tour-bar"><i class="tour-bar-fill"></i></div>
+              </button>
+            </div>
+
+            <div class="tour-stage" id="tour-stage" aria-live="polite"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- PROVIDERS CONSTELLATION -->
+      <section class="section providers-section" id="providers">
+        <div class="container">
+          <div class="section-head center reveal">
+            <div class="eyebrow-row center">
+              <span class="eyebrow-rule"></span>
+              <span class="eyebrow mono">02 / UNIVERSAL S3 ENGINE</span>
+            </div>
+            <h2>Six providers. <em>One fast dock.</em></h2>
+            <p>
+              Powered by the official AWS SDK for Rust. Supports path-style &amp; virtual-hosted
+              addressing, temporary STS session tokens, and single-bucket scoped credentials.
+            </p>
+          </div>
+
+          <div class="provider-grid">
+            <article class="prov-card reveal" style="--delay: 0ms">
+              <div class="prov-top">
+                <img src="./assets/providers/aws.svg" alt="AWS S3" />
+                <span class="mono prov-pill">PRESET</span>
+              </div>
+              <h3>Amazon S3</h3>
+              <code class="mono">https://s3.&lt;region&gt;.amazonaws.com</code>
+              <p>Temporary STS session tokens, object version history, delete markers, and expiring presigned links.</p>
+            </article>
+
+            <article class="prov-card reveal" style="--delay: 55ms">
+              <div class="prov-top">
+                <img src="./assets/providers/cloudflare.svg" alt="Cloudflare R2" />
+                <span class="mono prov-pill">REGION: AUTO</span>
+              </div>
+              <h3>Cloudflare R2</h3>
+              <code class="mono">https://&lt;acct&gt;.r2.cloudflarestorage.com</code>
+              <p>Zero-egress edge buckets with instant preset defaults and direct cross-bucket streaming from S3.</p>
+            </article>
+
+            <article class="prov-card reveal" style="--delay: 110ms">
+              <div class="prov-top">
+                <img src="./assets/providers/minio.svg" alt="MinIO" />
+                <span class="mono prov-pill">SELF-HOSTED</span>
+              </div>
+              <h3>MinIO</h3>
+              <code class="mono">https://minio.internal:9000</code>
+              <p>Private on-prem clusters and local loopbacks with explicit HTTP opt-in when needed.</p>
+            </article>
+
+            <article class="prov-card reveal" style="--delay: 165ms">
+              <div class="prov-top">
+                <img src="./assets/providers/backblaze.svg" alt="Backblaze B2" />
+                <span class="mono prov-pill">MULTIPART</span>
+              </div>
+              <h3>Backblaze B2</h3>
+              <code class="mono">https://s3.&lt;region&gt;.backblazeb2.com</code>
+              <p>High-volume archive buckets backed by automatic multipart uploads above 8 MiB.</p>
+            </article>
+
+            <article class="prov-card reveal" style="--delay: 220ms">
+              <div class="prov-top">
+                <img src="./assets/providers/digitalocean.svg" alt="DigitalOcean Spaces" />
+                <span class="mono prov-pill">REGIONAL</span>
+              </div>
+              <h3>DigitalOcean Spaces</h3>
+              <code class="mono">https://&lt;region&gt;.digitaloceanspaces.com</code>
+              <p>Instant media browsing, inline WebP/PNG/MP4 previews, and drag-and-drop asset uploads.</p>
+            </article>
+
+            <article class="prov-card reveal" style="--delay: 275ms">
+              <div class="prov-top">
+                <div class="prov-custom-icon" aria-hidden="true">⇄</div>
+                <span class="mono prov-pill">ANY S3 API</span>
+              </div>
+              <h3>Custom Endpoint</h3>
+              <code class="mono">https://storage.your-domain.com</code>
+              <p>Connect Ceph, Wasabi, Tigris, Garage, or any S3-interoperable gateway with full control.</p>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <!-- PORTABLE .3AM WORKSPACES & CLI SNIPPETS -->
+      <section class="section workspaces-section" id="workspaces">
+        <div class="container split-layout">
+          <div class="split-copy reveal">
+            <div class="eyebrow-row">
+              <span class="eyebrow-rule"></span>
+              <span class="eyebrow mono">03 / .3AM WORKSPACES &amp; SNIPPETS</span>
+            </div>
+            <h2>Double-click a <em class="mono">.3am</em> file.<br />Open 100 buckets.</h2>
+            <p class="lead">
+              Bundle up to 20 storage connections and 100 buckets in a clean JSON or YAML
+              <code class="mono">.3am</code> workspace—or pull short-lived configs from your team's
+              HTTPS API with bearer auth and <code class="mono">Cache-Control: no-store</code>.
+            </p>
+
+            <div class="feature-rows">
+              <div class="f-row">
+                <span class="f-num mono">01</span>
+                <div>
+                  <strong>Built-in AWS CLI v2, Env &amp; boto3 Snippets</strong>
+                  <p>Export temporary SSO credentials straight from your terminal and paste validated JSON into S3Dock in seconds.</p>
+                </div>
+              </div>
+              <div class="f-row">
+                <span class="f-num mono">02</span>
+                <div>
+                  <strong>Strict Schema &amp; Expiry Validation</strong>
+                  <p>Rejects expired tokens, placeholders, duplicate IDs, YAML aliases, and unapproved HTTP endpoints before connecting.</p>
+                </div>
+              </div>
+              <div class="f-row">
+                <span class="f-num mono">03</span>
+                <div>
+                  <strong>Safe Team Template Exports</strong>
+                  <p>Export sanitized templates with placeholder credentials by default—or include credentials in a private file when needed.</p>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="workbench reveal" style="--delay: 120ms">
+            <div class="wb-top">
+              <div class="wb-tabs mono" role="tablist">
+                <button class="wb-tab active" data-code="workspace">multi-storage.3am</button>
+                <button class="wb-tab" data-code="cli">aws-cli.sh</button>
+                <button class="wb-tab" data-code="python">boto3.py</button>
+              </div>
+              <button class="wb-copy mono" id="wb-copy-btn" type="button">Copy</button>
+            </div>
+            <pre class="wb-pre mono" id="wb-pre"></pre>
+            <div class="wb-foot mono" id="wb-foot">
+              Schema v1 · .3am workspace imports · 256 KiB cap
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- INTERACTIVE 14 FILE-TYPE COLORS STUDIO -->
+      <section class="section colors-section">
+        <div class="container">
+          <div class="section-head center reveal">
+            <div class="eyebrow-row center">
+              <span class="eyebrow-rule"></span>
+              <span class="eyebrow mono">04 / TACTILE VISUAL SIGNAL</span>
+            </div>
+            <h2>14 file-type colors.<br /><em>Customizable down to the extension.</em></h2>
+            <p>
+              Every icon across both panes, previews, and transfers shares your chosen palette—and
+              you can even give <code class="mono">.mp4</code> and <code class="mono">.mov</code>
+              distinct colors. Pick any category below to test it live in the explorer above.
+            </p>
+          </div>
+
+          <div class="color-studio reveal" style="--delay: 90ms">
+            <div class="swatch-grid" id="swatch-grid"></div>
+            <div class="swatch-detail" id="swatch-detail"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- HARDENED RUST SAFETY BENTO (Balanced 3x3 Rhythm — Zero Blank Cells) -->
+      <section class="section security-section" id="security">
+        <div class="container">
+          <div class="section-head reveal">
+            <div class="eyebrow-row">
+              <span class="eyebrow-rule"></span>
+              <span class="eyebrow mono">05 / HARDENED RUST CORE</span>
+            </div>
+            <h2>Safe with production buckets.<br /><em>By architecture.</em></h2>
+            <p>
+              No silent background syncing, no credential harvesting, and no sloppy overwrites.
+              Every local write and remote delete passes through strict Rust safety guards.
+            </p>
+          </div>
+
+          <div class="bento-grid">
+            <article class="bento-card bento-wide reveal">
+              <span class="bento-kicker mono">ZERO DISK PERSISTENCE</span>
+              <h3>Credentials Live Strictly in Process Memory</h3>
+              <p>
+                Access keys, secrets, and STS session tokens stay in RAM for your active session
+                only. Close 3am_S3Dock and nothing sensitive remains on disk. Zero analytics, zero
+                phone-home telemetry.
+              </p>
+              <div class="bento-pills mono">
+                <span>TLS Always Verified</span>
+                <span>Strict WebView CSP</span>
+                <span>Redirects Refused on API Fetch</span>
+              </div>
+            </article>
+
+            <article class="bento-card reveal" style="--delay: 60ms">
+              <div class="bento-num mono">TAURI 2</div>
+              <h3>Native Tauri 2 Core</h3>
+              <p>
+                Uses your system webview, native file dialogs, and desktop clipboard.
+              </p>
+            </article>
+
+            <article class="bento-card reveal" style="--delay: 110ms">
+              <div class="bento-num mono">ATOMIC</div>
+              <h3>No-Clobber Local Writes</h3>
+              <p>
+                Downloads stream to temporary sibling files before atomic rename. Symlinks, unsafe
+                paths, and case aliases are blocked.
+              </p>
+            </article>
+
+            <article class="bento-card reveal" style="--delay: 160ms">
+              <div class="bento-num mono">5 MIN</div>
+              <h3>Reviewed Folder Deletion</h3>
+              <p>
+                Recursive deletes snapshot exact reviewed keys with a 5-minute expiry, deduplicate
+                overlaps, and lock bucket roots.
+              </p>
+            </article>
+
+            <article class="bento-card reveal" style="--delay: 210ms">
+              <div class="bento-num mono">&gt;8 MiB</div>
+              <h3>Auto-Aborted Multipart</h3>
+              <p>
+                Large files stream in bounded multipart chunks with live byte telemetry—and
+                automatically abort partial uploads on error.
+              </p>
+            </article>
+
+            <article class="bento-card reveal" style="--delay: 260ms">
+              <div class="bento-num mono">FREE</div>
+              <h3>Zero Paywalls. Zero Seats.</h3>
+              <p>
+                MIT-licensed software crafted by 3am.engineer. No license keys, no trial timers, and no
+                enterprise upsell gates blocking basic S3 features.
+              </p>
+            </article>
+
+            <article class="bento-card bento-wide reveal" style="--delay: 310ms">
+              <span class="bento-kicker mono">INSPECT &amp; SHARE</span>
+              <h3>HeadObject Metadata, Versions &amp; Presigned Share Links</h3>
+              <p>
+                View custom metadata, ETags, version IDs, and delete markers in one glance. Mint
+                expiring presigned download URLs straight to your native clipboard without touching
+                the AWS web console.
+              </p>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <!-- DEVELOPED BY 3AM.ENGINEER STUDIO PROVENANCE -->
+      <section class="section studio-section" id="studio">
+        <div class="container">
+          <div class="studio-card reveal">
+            <div class="studio-left">
+              <div class="eyebrow-row">
+                <span class="eyebrow-rule"></span>
+                <span class="eyebrow mono">DEVELOPED BY 3AM.ENGINEER</span>
+              </div>
+              <h2>Crafted by engineers who get paged at <em>3:00 AM</em>.</h2>
+              <p>
+                <strong>3am_S3Dock</strong> is designed and built by
+                <a href="https://3am.engineer" target="_blank" rel="noopener" class="inline-link">3am.engineer</a>—the
+                independent engineering studio behind focused, local-first tools for operators and
+                builders. Like our sibling tool
+                <a href="https://nullkey.3am.engineer" target="_blank" rel="noopener" class="inline-link">3am_nullkey</a>,
+                S3Dock favors speed, strict memory boundaries, tactile craft, and zero nonsense.
+              </p>
+            </div>
+
+            <div class="studio-family">
+              <a href="https://s3dock.3am.engineer" class="fam-tile active">
+                <div class="fam-main">
+                  <img
+                    src="./assets/s3dock-logo.png"
+                    alt="3am_S3Dock"
+                    class="fam-logo-img"
+                    height="26"
+                  />
+                  <small>s3dock.3am.engineer · Free Native S3 Explorer</small>
+                </div>
+                <span class="fam-tag mono">CURRENT</span>
+              </a>
+
+              <a href="https://nullkey.3am.engineer" target="_blank" rel="noopener" class="fam-tile">
+                <div class="fam-main">
+                  <img
+                    src="./assets/nullkey-logo.png"
+                    alt="3am_nullkey"
+                    class="fam-logo-img fam-logo-nullkey"
+                    height="22"
+                  />
+                  <small>nullkey.3am.engineer · Secure Enclave &amp; TPM SSH Agent</small>
+                </div>
+                <span class="fam-arrow">↗</span>
+              </a>
+
+              <a href="https://3am.engineer" target="_blank" rel="noopener" class="fam-tile">
+                <div class="fam-main">
+                  <img
+                    src="./assets/3am-logo-day.png"
+                    alt="3am_"
+                    class="fam-logo-img fam-logo-3am"
+                    height="24"
+                  />
+                  <small>3am.engineer · The studio &amp; Agentic SRE platform behind S3Dock</small>
+                </div>
+                <span class="fam-arrow">↗</span>
+              </a>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- DOWNLOAD FINALE -->
+      <section class="section download-section" id="download">
+        <div class="container">
+          <div class="download-stage reveal">
+            <img
+              src="./assets/s3dock-logo.png"
+              alt="3am_S3Dock"
+              class="download-logo-img"
+              height="44"
+            />
+            <h2>Build <em>3am_S3Dock</em><br />on your computer.</h2>
+            <p class="download-lead">Install Node.js 22.13 or newer, npm, and Rust 1.94.1 or newer. Choose your platform for the native tools and package format.</p>
+            <div class="build-platforms">
+              <details><summary>Windows <span>Setup executable</span></summary><p>Install Visual Studio Build Tools with Desktop development with C++ and the Windows SDK, the MSVC Rust toolchain, WebView2, CMake and NASM. Make CMake and NASM available on PATH. Find the installer under <code>bundle/nsis/</code>.</p></details>
+              <details><summary>Linux <span>Debian package</span></summary><p>On Ubuntu 24.04, install the native libraries and unzip. Find the package under <code>bundle/deb/</code>.</p><pre><code>sudo apt update
+sudo apt install build-essential cmake pkg-config libwebkit2gtk-4.1-dev libssl-dev libayatana-appindicator3-dev librsvg2-dev libxdo-dev libwayland-dev unzip</code></pre></details>
+              <details><summary>macOS <span>App and disk image</span></summary><p>Run <code>xcode-select --install</code> for the Xcode Command Line Tools and install CMake. Find the app under <code>bundle/macos/</code> and disk image under <code>bundle/dmg/</code>.</p></details>
+            </div>
+            <div class="dl-grid">
+              <a class="dl-card dl-card-primary" href="./source/build-from-source.mjs" download><h3>Build with the script</h3><p>Save the builder, open a terminal in that folder, and run <code>node build-from-source.mjs</code>. It verifies the source checksum and prints the package location.</p><span class="dl-action mono">Download build script ↓</span></a>
+              <a class="dl-card" href="./source/3am_S3Dock.zip" download><h3>Build from the ZIP</h3><p>Extract the source. Inside the project folder, run <code>npm ci</code>, then <code>npm run build:desktop</code>. Packages appear under <code>src-tauri/target/release/bundle/</code>.</p><span class="dl-action mono">Download source ZIP ↓</span></a>
+            </div>
+            <p class="dl-note"><a href="https://v2.tauri.app/start/prerequisites/">Platform prerequisites</a> · <a href="./source/manifest.json">Source revision and SHA-256</a> · <a href="https://github.com/3am-engineer/3am_S3Dock">View on GitHub</a></p>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- FOOTER (Unified with nullkey.3am.engineer + 3am.engineer studio system) -->
+    <footer class="site-footer">
+      <div class="container">
+        <div class="footer-grid">
+          <div class="footer-brand-col">
+            <img src="./assets/s3dock-logo.png" alt="3am_S3Dock" height="28" class="footer-logo" />
+            <p>
+              Free native S3-compatible desktop explorer for local files and every bucket.
+              Built by <a href="https://3am.engineer/">3am.engineer</a> using <a href="https://software-factory.si/">Software Factory</a>.
+            </p>
+            <span class="footer-domain mono">s3dock.3am.engineer</span>
+          </div>
+
+          <div class="footer-col">
+            <h4 class="mono">S3Dock</h4>
+            <a href="#explorer">Interactive App</a>
+            <a href="#tour">Feature Tour</a>
+            <a href="#providers">Supported Providers</a>
+            <a href="#workspaces">.3am Workspaces</a>
+          </div>
+
+          <div class="footer-col">
+            <h4 class="mono">Get S3Dock</h4>
+            <a href="#download">Build instructions</a>
+            <a href="./source/3am_S3Dock.zip">Source ZIP</a>
+            <a href="https://github.com/3am-engineer/3am_S3Dock/blob/main/CONTRIBUTING.md">Contributing guide</a>
+          </div>
+
+          <div class="footer-col">
+            <h4 class="mono">3am Ecosystem</h4>
+            <a href="https://3am.engineer" target="_blank" rel="noopener">3am.engineer ↗</a>
+            <a href="https://nullkey.3am.engineer" target="_blank" rel="noopener">nullkey.3am.engineer ↗</a>
+            <a href="#security">Security Architecture</a>
+          </div>
+        </div>
+
+        <div class="footer-bottom mono">
+          <span>© 2026 3am engineering · powered by <a href="https://3am.engineer" target="_blank" rel="noopener">3am_</a></span>
+          <span>v0.8.1 · engineer.threeam.dock · MIT-licensed software</span>
+        </div>
+      </div>
+    </footer>
+
+    <script src="./app.js"></script>
+  </body>
+</html>

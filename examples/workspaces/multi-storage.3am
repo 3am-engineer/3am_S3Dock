@@ -1,0 +1,34 @@
+{
+  "kind": "3am.dock.workspace",
+  "version": 1,
+  "name": "Team storage",
+  "connections": [
+    {
+      "id": "aws-production",
+      "name": "Production",
+      "provider": "AWS S3",
+      "endpoint": "https://s3.eu-central-1.amazonaws.com",
+      "region": "eu-central-1",
+      "buckets": ["team-assets", "team-backups"],
+      "credentials": {
+        "accessKey": "YOUR_ACCESS_KEY_ID",
+        "secretKey": "YOUR_SECRET_ACCESS_KEY",
+        "sessionToken": ""
+      },
+      "pathStyle": true
+    },
+    {
+      "id": "r2-media",
+      "name": "Media",
+      "provider": "Cloudflare R2",
+      "endpoint": "https://YOUR_ACCOUNT_ID.r2.cloudflarestorage.com",
+      "region": "auto",
+      "buckets": ["media"],
+      "credentials": {
+        "accessKey": "YOUR_ACCESS_KEY_ID",
+        "secretKey": "YOUR_SECRET_ACCESS_KEY"
+      },
+      "pathStyle": true
+    }
+  ]
+}

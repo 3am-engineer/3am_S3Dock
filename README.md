@@ -1,0 +1,108 @@
+# 3am_S3Dock
+
+[![Desktop builds](https://github.com/3am-engineer/3am_S3Dock/actions/workflows/desktop.yml/badge.svg)](https://github.com/3am-engineer/3am_S3Dock/actions/workflows/desktop.yml) [![MIT License](https://img.shields.io/badge/license-MIT-327152)](LICENSE) [![Tauri 2](https://img.shields.io/badge/Tauri-2-155e75)](https://v2.tauri.app/) [![Build platforms](https://img.shields.io/badge/desktop-Windows%20%7C%20Linux%20%7C%20macOS-343a40)](#build-on-your-computer)
+
+Browse local folders and S3-compatible buckets side by side on your desktop. Each pane has its own location, selection, and preview. Copy files between folders, between your computer and a bucket, or between buckets on different providers.
+
+## Build on your computer
+
+Build on the operating system where you want to run the app. Install [Node.js](https://nodejs.org/) 22.13+ (22 LTS or 24 LTS), npm, and [Rust](https://rustup.rs/) 1.94.1 or later. The first build downloads dependencies and compiles the Rust backend.
+
+| Platform | Native prerequisites | Output under `src-tauri/target/release/bundle/` |
+| --- | --- | --- |
+| Windows 10/11 x64 | Visual Studio Build Tools with **Desktop development with C++**, Windows SDK, MSVC Rust toolchain, WebView2, CMake and NASM on PATH | `nsis/*-setup.exe` |
+| Ubuntu 24.04 / Debian with WebKitGTK 4.1 | C/C++ toolchain, pkg-config and desktop development libraries listed below | `deb/*.deb` |
+| macOS | Xcode Command Line Tools (`xcode-select --install`) and CMake | `macos/3am_S3Dock.app` and `dmg/*.dmg` |
+
+On Ubuntu 24.04, install the build libraries and archive utility with:
+
+```sh
+sudo apt update
+sudo apt install build-essential cmake pkg-config libwebkit2gtk-4.1-dev libssl-dev libayatana-appindicator3-dev librsvg2-dev libxdo-dev libwayland-dev unzip
+```
+
+See the [Tauri platform setup guide](https://v2.tauri.app/start/prerequisites/) for toolchain installation and other Linux distributions. The Linux installer target in this project is Debian format. For another distribution with the required libraries, use `npm run tauri -- build --no-bundle -- --locked` to produce the native executable.
+
+### Download and build
+
+Download the [standalone build script](https://s3dock.3am.engineer/source/build-from-source.mjs). Open a terminal in the folder where you saved it and run:
+
+```sh
+node build-from-source.mjs
+```
+
+The script downloads the source ZIP, checks its SHA-256 against the site's [manifest](https://s3dock.3am.engineer/source/manifest.json), and extracts it into a new folder. It runs `npm ci` and the native build, then prints the package directory. Use `--download-only` to inspect the verified source before building. Windows uses its built-in `tar.exe`. macOS and Linux use `unzip`.
+
+### Build manually
+
+Extract the [source ZIP](https://s3dock.3am.engineer/source/3am_S3Dock.zip) and open its `3am_S3Dock` folder, or clone the repository:
+
+```sh
+git clone https://github.com/3am-engineer/3am_S3Dock.git
+cd 3am_S3Dock
+```
+
+From the project root, run:
+
+```sh
+npm ci
+npm run build:desktop
+```
+
+Open the generated setup executable on Windows, install the generated `.deb` with `sudo apt install ./path/to/package.deb` on Debian or Ubuntu, or open the generated app or disk image on macOS. Local builds use your machine's architecture. For a development window with hot reload, use `npm run desktop`. Use `npm run dev` for the browser preview.
+
+## Connect storage
+
+Choose **Connect storage** and select AWS S3, Cloudflare R2, MinIO, Backblaze B2, DigitalOcean Spaces, or a custom S3 endpoint. Enter the endpoint, region, and credentials. Supply a bucket name if the credentials only allow access to a specific bucket.
+
+You can also import [connection JSON](examples/README.md) or a [workspace](examples/workspaces/README.md) with several connections and explicit bucket lists. The repository includes [YAML](examples/workspaces/aws-s3.3am) and [JSON](examples/workspaces/multi-storage.3am) workspace templates.
+
+Credentials stay in memory for the session. Workspace exports use placeholders by default. Selecting **Include connection credentials** writes the keys and any session token to the exported file in plain text. Keep those exports private.
+
+## Browse and transfer
+
+- Choose a folder or bucket in each pane. Filter the entries loaded in the current folder, inspect object metadata and versions, or open an image, audio, video, or PDF preview.
+- Drag a selection to the other pane or use **Copy selected**. Review the destination, file count, and size before starting. Bucket-to-bucket copies stream through your computer and can incur provider transfer charges.
+- Share an object with an expiring download URL. For folder deletion, the app lists the keys for review before deleting them. Bucket versioning determines whether older versions remain.
+
+## Test
+
+```sh
+npm test
+npm run build
+cargo test --locked --manifest-path src-tauri/Cargo.toml
+```
+
+To run the storage integration tests on macOS, start a disposable Moto server in a separate terminal. The seed script writes test objects and two upload fixtures in the system temporary directory.
+
+```sh
+python3 -m venv /tmp/s3dock-moto
+/tmp/s3dock-moto/bin/pip install 'moto[server]' boto3
+/tmp/s3dock-moto/bin/moto_server -H 127.0.0.1 -p 5199
+```
+
+From the project root, seed the emulator and run the suite, including the integration tests.
+
+```sh
+/tmp/s3dock-moto/bin/python tests/seed_s3.py
+cargo test --locked --manifest-path src-tauri/Cargo.toml -- --include-ignored --test-threads=1
+```
+
+## Package for macOS
+
+```sh
+npm run package
+(cd releases && shasum -a 256 -c SHA256SUMS.txt)
+```
+
+The packager writes a ZIP and DMG for the host architecture under `releases/`. It uses an installed Developer ID Application identity when available and falls back to ad-hoc signing for local builds. Set `APPLE_SIGNING_IDENTITY` to select a certificate and `NOTARY_PROFILE` to notarize with a configured Keychain profile.
+
+## Contributing
+
+See [CONTRIBUTING.md](CONTRIBUTING.md) for setup, test commands, issue reports, and pull requests.
+
+Built by [3am.engineer](https://3am.engineer/) using [Software Factory](https://software-factory.si/).
+
+## License
+
+The project source is available under the [MIT License](LICENSE). Third-party dependencies and artwork retain their own licenses and notices. Provider trademarks belong to their respective owners. See the [artwork credits](public/brand/providers/README.md).

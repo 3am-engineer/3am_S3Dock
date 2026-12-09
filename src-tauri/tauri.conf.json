@@ -1,0 +1,74 @@
+{
+  "$schema": "https://schema.tauri.app/config/2",
+  "productName": "3am_S3Dock",
+  "version": "0.8.1",
+  "identifier": "engineer.threeam.dock",
+  "build": {
+    "beforeDevCommand": "npm run dev",
+    "beforeBuildCommand": "npm run build",
+    "devUrl": "http://127.0.0.1:1420",
+    "frontendDist": "../dist"
+  },
+  "app": {
+    "windows": [
+      {
+        "label": "main",
+        "title": "3am_S3Dock",
+        "width": 1512,
+        "height": 960,
+        "minWidth": 1000,
+        "minHeight": 700,
+        "center": true,
+        "backgroundColor": "#f7f9f8",
+        "dragDropEnabled": false
+      }
+    ],
+    "security": {
+      "csp": "default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self' ipc: http://ipc.localhost; object-src 'none'; base-uri 'self'; frame-src 'none'; media-src 'self' asset: http://asset.localhost https://asset.localhost https: http:; worker-src 'self' blob:",
+      "capabilities": [
+        "main"
+      ],
+      "assetProtocol": {
+        "enable": true,
+        "scope": []
+      }
+    }
+  },
+  "bundle": {
+    "active": true,
+    "targets": [
+      "app",
+      "dmg"
+    ],
+    "icon": [
+      "icons/32x32.png",
+      "icons/128x128.png",
+      "icons/128x128@2x.png",
+      "icons/icon.icns",
+      "icons/icon.ico"
+    ],
+    "macOS": {
+      "minimumSystemVersion": "12.0"
+    },
+    "category": "DeveloperTool",
+    "shortDescription": "Local files. S3-compatible storage.",
+    "fileAssociations": [
+      {
+        "ext": [
+          "3am"
+        ],
+        "name": "3am_S3Dock workspace",
+        "description": "3am_S3Dock workspace configuration",
+        "role": "Viewer",
+        "rank": "Owner",
+        "mimeType": "application/vnd.3am.dock.workspace",
+        "exportedType": {
+          "identifier": "engineer.threeam.dock.workspace",
+          "conformsTo": [
+            "public.text"
+          ]
+        }
+      }
+    ]
+  }
+}

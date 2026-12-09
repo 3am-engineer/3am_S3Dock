@@ -1,0 +1,12 @@
+{
+  "name": "My Cloudflare R2",
+  "provider": "Cloudflare R2",
+  "endpoint": "https://YOUR_ACCOUNT_ID.r2.cloudflarestorage.com",
+  "region": "auto",
+  "accessKey": "YOUR_ACCESS_KEY_ID",
+  "secretKey": "YOUR_SECRET_ACCESS_KEY",
+  "sessionToken": "",
+  "bucket": "",
+  "pathStyle": true,
+  "allowInsecure": false
+}

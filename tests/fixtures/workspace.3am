@@ -1,0 +1,24 @@
+kind: 3am.dock.workspace
+version: 1
+name: Dock QA workspace
+connections:
+  - id: primary
+    name: Primary storage
+    provider: AWS S3
+    endpoint: http://127.0.0.1:5199
+    region: us-east-1
+    buckets: [s3dock-qa, s3dock-pagination]
+    credentials:
+      accessKey: synthetic-qa-key
+      secretKey: synthetic-qa-secret
+    allowInsecure: true
+  - id: secondary
+    name: Secondary storage
+    provider: Custom endpoint
+    endpoint: http://127.0.0.1:5199
+    region: us-west-2
+    buckets: [s3dock-qa]
+    credentials:
+      accessKey: synthetic-qa-key
+      secretKey: synthetic-qa-secret
+    allowInsecure: true

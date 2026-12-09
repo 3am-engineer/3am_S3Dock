@@ -1,0 +1,12 @@
+{
+  "identifier": "main",
+  "description": "Main explorer window",
+  "windows": [
+    "main"
+  ],
+  "permissions": [
+    "core:default",
+    "clipboard-manager:allow-write-text",
+    "core:window:allow-set-theme"
+  ]
+}

@@ -1,0 +1,4 @@
+
+# Preserve binary test media and its internal offsets.
+*.pdf binary
+*.mp4 binary

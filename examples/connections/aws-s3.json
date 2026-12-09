@@ -1,0 +1,12 @@
+{
+  "name": "My AWS S3",
+  "provider": "AWS S3",
+  "endpoint": "https://s3.us-east-1.amazonaws.com",
+  "region": "us-east-1",
+  "accessKey": "YOUR_ACCESS_KEY_ID",
+  "secretKey": "YOUR_SECRET_ACCESS_KEY",
+  "sessionToken": "",
+  "bucket": "",
+  "pathStyle": true,
+  "allowInsecure": false
+}

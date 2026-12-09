@@ -1,0 +1,13 @@
+{
+  "name": "s3dock-3am-engineer",
+  "compatibility_date": "2026-11-26",
+  "assets": {
+    "directory": "."
+  },
+  "routes": [
+    {
+      "pattern": "s3dock.3am.engineer",
+      "custom_domain": true
+    }
+  ]
+}
