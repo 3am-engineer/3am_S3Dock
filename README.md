@@ -29,14 +29,14 @@ See the [Tauri platform setup guide](https://v2.tauri.app/start/prerequisites/) 
 
 ### Build with an AI client
 
-Open your client’s prompt, copy the file contents, and paste them into a session on your computer. The [website prompt picker](https://s3dock.3am.engineer/#ai-build) also has a one-click copy button.
+Open your client’s prompt, copy the file contents, and paste them into a session on your computer. A client with local terminal access can install missing build tools and compile the app. The [website prompt picker](https://s3dock.3am.engineer/#ai-build) also has a one-click copy button.
 
 <a href="prompts/claude.txt"><img src="website/assets/clients/claude.svg" width="20" height="20" alt=""> Claude Code</a> · <a href="prompts/codex.txt"><img src="website/assets/clients/codex.svg" width="20" height="20" alt=""> Codex</a> · <a href="prompts/cursor.txt"><img src="website/assets/clients/cursor.svg" width="20" height="20" alt=""> Cursor</a> · <a href="prompts/hermes.txt"><img src="website/assets/clients/hermes.svg" width="20" height="20" alt=""> Hermes Agent</a> · <a href="prompts/gemini.txt"><img src="website/assets/clients/gemini.svg" width="20" height="20" alt=""> Gemini CLI</a> · <a href="prompts/copilot.txt"><img src="website/assets/clients/copilot.svg" width="20" height="20" alt=""> GitHub Copilot</a> · [Other clients](prompts/general.txt)
 
 A prompt you can paste into any client:
 
 ```text
-Build 3am_S3Dock on my computer. Use the official source at https://github.com/3am-engineer/3am_S3Dock and its README to check the tools required for my OS. If you have a local terminal, clone into a fresh folder, run npm ci and npm run build:desktop, and tell me the full path to the package you verified exists. If you only have chat or a remote sandbox, give me the commands to run locally. A build needs no storage credentials.
+Use a terminal on my computer to build 3am_S3Dock from https://github.com/3am-engineer/3am_S3Dock. If you only have chat or a remote runner, give me the setup and build commands for my computer. In a local session, detect my OS (and Linux distribution) and read the README’s “Build on your computer” section. Check installed versions of Node.js, npm, Rust and the native tools and libraries for my platform. Install missing prerequisites and update tools below the required versions using my package manager or the official installers. Let me handle any administrator password or installer dialog, then recheck the tools and continue. Use the existing S3Dock checkout or get the source in a fresh folder. Run npm ci, then npm run build:desktop (use the README’s executable-only command on non-Debian Linux). Verify the output exists and tell me its full path.
 ```
 
 ### Download and build
