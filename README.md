@@ -1,8 +1,12 @@
 # 3am_S3Dock
 
-[![Desktop builds](https://github.com/3am-engineer/3am_S3Dock/actions/workflows/desktop.yml/badge.svg)](https://github.com/3am-engineer/3am_S3Dock/actions/workflows/desktop.yml) [![MIT License](https://img.shields.io/badge/license-MIT-327152)](LICENSE) [![Tauri 2](https://img.shields.io/badge/Tauri-2-155e75)](https://v2.tauri.app/) [![Build platforms](https://img.shields.io/badge/desktop-Windows%20%7C%20Linux%20%7C%20macOS-343a40)](#build-on-your-computer)
+<a href="https://s3dock.3am.engineer/"><img src="public/brand/s3dock-logo.png" width="320" alt="3am_S3Dock"></a>
+
+[![Desktop builds](https://github.com/3am-engineer/3am_S3Dock/actions/workflows/desktop.yml/badge.svg)](https://github.com/3am-engineer/3am_S3Dock/actions/workflows/desktop.yml) [![Nightly Trivy scan](https://github.com/3am-engineer/3am_S3Dock/actions/workflows/trivy.yml/badge.svg?branch=main)](https://github.com/3am-engineer/3am_S3Dock/actions/workflows/trivy.yml) [![MIT License](https://img.shields.io/badge/license-MIT-327152)](LICENSE) [![Tauri 2](https://img.shields.io/badge/Tauri-2-155e75)](https://v2.tauri.app/) [![Build platforms](https://img.shields.io/badge/desktop-Windows%20%7C%20Linux%20%7C%20macOS-343a40)](#build-on-your-computer)
 
 Browse local folders and S3-compatible buckets side by side on your desktop. Each pane has its own location, selection, and preview. Copy files between folders, between your computer and a bucket, or between buckets on different providers.
+
+**Website:** [s3dock.3am.engineer](https://s3dock.3am.engineer/)
 
 ## Build on your computer
 
