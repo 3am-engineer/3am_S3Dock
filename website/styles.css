@@ -265,28 +265,6 @@ input {
   display: block;
 }
 
-.brand-sep {
-  color: var(--border-strong);
-  font-size: 0.9rem;
-}
-
-.studio-pill {
-  font-size: 0.72rem;
-  font-weight: 500;
-  color: var(--text-2);
-  padding: 4px 9px;
-  border-radius: 999px;
-  background: var(--well);
-  border: 1px solid var(--border);
-  transition: all 0.2s ease;
-}
-
-.studio-pill:hover {
-  color: var(--accent-deep);
-  border-color: var(--accent-line);
-  background: var(--accent-soft);
-}
-
 .nav-links {
   display: flex;
   align-items: center;
@@ -308,17 +286,6 @@ input {
   display: flex;
   align-items: center;
   gap: 10px;
-}
-
-.nav-clock {
-  display: inline-flex;
-  align-items: center;
-  gap: 7px;
-  font-size: 0.72rem;
-  color: var(--text-2);
-  padding: 5px 10px;
-  border-radius: 999px;
-  background: var(--well);
 }
 
 .signal-dot {
@@ -2829,10 +2796,7 @@ h2 em {
 }
 
 @media (max-width: 820px) {
-  .nav-links,
-  .nav-clock,
-  .studio-pill,
-  .brand-sep {
+  .nav-links {
     display: none;
   }
   .hero-stats,
