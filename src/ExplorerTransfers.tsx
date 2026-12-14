@@ -42,6 +42,7 @@ const Context = createContext<{
   drag: Source | null;
   busy: boolean;
   revision: number;
+  refreshPanes: () => void;
   start: (e: DragEvent, source: Source) => void;
   end: () => void;
   over: (e: DragEvent, kind: "local" | "remote") => void;
@@ -204,6 +205,7 @@ export default function ExplorerTransfers({
         drag,
         busy,
         revision,
+        refreshPanes: () => setRevision((v) => v + 1),
         end,
         copy,
         start(e, source) {

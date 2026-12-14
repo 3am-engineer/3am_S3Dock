@@ -171,6 +171,7 @@ export default function App() {
       old.includes(id) ? old.filter((x) => x !== id) : [...old, id],
     );
   }
+  const canExport = connections.some((c) => c.buckets.length > 0);
   function openImport() {
     setOpenedWorkspace(undefined);
     setWorkspaceOpen(true);
@@ -203,6 +204,19 @@ export default function App() {
           <button className="button" onClick={openImport}>
             <FileCode2 size={16} />
             Import workspace
+          </button>
+          <button
+            className="button"
+            disabled={!canExport}
+            title={
+              canExport
+                ? "Save connections and buckets as a .3am file"
+                : "Connect storage with at least one bucket to export"
+            }
+            onClick={() => setExportOpen(true)}
+          >
+            <Download size={16} />
+            Export workspace
           </button>
           <button className="button primary" onClick={() => openConnection()}>
             <Plus size={16} />
@@ -364,6 +378,7 @@ export default function App() {
               active={activePane === "left"}
               onActivate={() => setActivePane("left")}
               onLocation={setLeft}
+              onOtherLocation={setRight}
               onConnect={() => openConnection(undefined, "form", "left")}
               onImport={openImport}
               notify={notify}
@@ -419,6 +434,7 @@ export default function App() {
               active={activePane === "right"}
               onActivate={() => setActivePane("right")}
               onLocation={setRight}
+              onOtherLocation={setLeft}
               onConnect={() => openConnection(undefined, "form", "right")}
               onImport={openImport}
               notify={notify}
@@ -518,7 +534,7 @@ export default function App() {
                 <p>Save your connected providers and buckets to a .3am file.</p>
                 <button
                   className="button"
-                  disabled={!connections.length}
+                  disabled={!canExport}
                   onClick={() => {
                     setSettings(false);
                     setExportOpen(true);
@@ -546,6 +562,8 @@ export default function App() {
                 <p>
                   ⌘ / Ctrl K — Search this folder
                   <br />⌘ / Ctrl click — Select multiple objects
+                  <br />
+                  F2 — Rename a file or folder
                   <br />
                   Escape — Close a dialog
                 </p>

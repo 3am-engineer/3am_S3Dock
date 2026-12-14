@@ -97,6 +97,66 @@ fn validate(
     }
     Ok(())
 }
+#[derive(PartialEq)]
+pub(crate) struct FolderObject {
+    pub size: u64,
+    pub etag: Option<String>,
+}
+
+pub(crate) async fn list_folder(
+    c: &Client,
+    bucket: &str,
+    prefix: &str,
+) -> Result<BTreeMap<String, FolderObject>, String> {
+    let mut items = BTreeMap::new();
+    let mut token = None;
+    let mut seen = std::collections::HashSet::new();
+    loop {
+        let page = c
+            .list_objects_v2()
+            .max_keys(500)
+            .bucket(bucket)
+            .prefix(prefix)
+            .set_continuation_token(token.clone())
+            .send()
+            .await
+            .map_err(|e| format!("Could not list {}: {e}", prefix))?;
+        for object in page.contents() {
+            if let Some(key) = object.key() {
+                if !key.starts_with(prefix) {
+                    return Err("Provider returned an object outside the selected folder.".into());
+                }
+                items.insert(
+                    key.to_owned(),
+                    FolderObject {
+                        size: object
+                            .size()
+                            .and_then(|n| n.try_into().ok())
+                            .ok_or("Missing object size.")?,
+                        etag: object.e_tag().map(str::to_owned),
+                    },
+                );
+                if items.len() > LIMIT {
+                    return Err("Process at most 10,000 objects at a time.".into());
+                }
+            }
+        }
+        if !page.is_truncated().unwrap_or(false) {
+            break;
+        }
+        let next = page
+            .next_continuation_token()
+            .filter(|s| !s.is_empty())
+            .ok_or("Provider did not return a continuation token.")?
+            .to_owned();
+        if !seen.insert(next.clone()) {
+            return Err("Provider repeated a continuation token.".into());
+        }
+        token = Some(next);
+    }
+    Ok(items)
+}
+
 async fn collect(
     c: &Client,
     source: &Location,
@@ -108,50 +168,16 @@ async fn collect(
     let mut items = BTreeMap::new();
     for s in selected {
         if s.is_folder {
-            let mut token = None;
-            loop {
-                let page = c
-                    .list_objects_v2()
-                    .max_keys(500)
-                    .bucket(&source.bucket)
-                    .prefix(&s.key)
-                    .set_continuation_token(token.clone())
-                    .send()
-                    .await
-                    .map_err(|e| format!("Could not list {}: {e}", s.key))?;
-                for object in page.contents() {
-                    if let Some(key) = object.key() {
-                        if !key.starts_with(&s.key) {
-                            return Err(
-                                "Provider returned an object outside the selected folder.".into()
-                            );
-                        }
-                        items.insert(
-                            key.to_owned(),
-                            Item {
-                                key: key.into(),
-                                target: target_key(source, destination, key)?,
-                                size: object.size().unwrap_or(0).max(0) as u64,
-                                etag: object.e_tag().map(str::to_owned),
-                            },
-                        );
-                        if items.len() > LIMIT {
-                            return Err("Copy at most 10,000 objects at a time.".into());
-                        }
-                    }
-                }
-                if !page.is_truncated().unwrap_or(false) {
-                    break;
-                }
-                let next = page
-                    .next_continuation_token()
-                    .filter(|s| !s.is_empty())
-                    .ok_or("Provider did not return a continuation token.")?
-                    .to_owned();
-                if token.as_ref() == Some(&next) {
-                    return Err("Provider repeated a continuation token.".into());
-                }
-                token = Some(next);
+            for (key, object) in list_folder(c, &source.bucket, &s.key).await? {
+                items.insert(
+                    key.clone(),
+                    Item {
+                        target: target_key(source, destination, &key)?,
+                        key,
+                        size: object.size,
+                        etag: object.etag,
+                    },
+                );
             }
         } else {
             let object = c

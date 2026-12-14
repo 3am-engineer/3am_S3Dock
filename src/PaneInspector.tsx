@@ -1,5 +1,5 @@
 import { useEffect, useState, useCallback } from "react";
-import { X, Copy, Download, Link2, LoaderCircle } from "lucide-react";
+import { X, Copy, Pencil, Download, Link2, LoaderCircle } from "lucide-react";
 import type { ObjectEntry, ObjectDetails, Version } from "./types";
 import type { PaneLocation } from "./paneLocation";
 import { locationLabel } from "./paneLocation";
@@ -13,12 +13,14 @@ export default function PaneInspector({
   location,
   paneId,
   initialTab,
+  onRename,
   onClose,
 }: {
   entry: ObjectEntry;
   location: PaneLocation;
   paneId: string;
   initialTab: string;
+  onRename?: () => void;
   onClose: () => void;
 }) {
   const [tab, setTab] = useState(initialTab),
@@ -94,6 +96,15 @@ export default function PaneInspector({
         <header>
           <FileIcon object={entry} />
           <strong>{entry.name}</strong>
+          <button
+            className="icon-button"
+            disabled={busy || !onRename}
+            onClick={onRename}
+            aria-label="Rename file"
+            title="Rename file"
+          >
+            <Pencil size={16} />
+          </button>
           <button
             className="icon-button"
             autoFocus

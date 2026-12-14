@@ -12,7 +12,18 @@ fi
 
 notary_profile="${NOTARY_PROFILE:-}"
 
-npm run tauri -- build --bundles app
+if [ "${1:-}" = "--release" ]; then
+  if [[ "$signing_identity" != "Developer ID Application: "* || -z "$notary_profile" ]]; then
+    echo "Public builds require a Developer ID Application identity and NOTARY_PROFILE." >&2
+    exit 1
+  fi
+  xcrun notarytool history --keychain-profile "$notary_profile" >/dev/null
+elif [ "$#" -gt 0 ]; then
+  echo "Usage: npm run package [-- --release]" >&2
+  exit 2
+fi
+
+npm run tauri -- build --bundles app -- --locked
 
 app_bundle="src-tauri/target/release/bundle/macos/3am_S3Dock.app"
 version=$(node -p "JSON.parse(require('fs').readFileSync('package.json','utf8')).version")

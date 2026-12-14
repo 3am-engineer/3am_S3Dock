@@ -131,6 +131,29 @@ pub fn discard_local_copy(state: State<'_, LocalCopyState>, plan_id: String) {
         plans.remove(&plan_id);
     }
 }
+pub(crate) fn duplicate_file(
+    root: &Path,
+    base: &Path,
+    relative: &str,
+    name: &str,
+    metadata: &std::fs::Metadata,
+    progress: &dyn Fn(&Transfer),
+) -> Result<(), String> {
+    let item = Item {
+        entry: PlannedItem {
+            relative: relative.into(),
+            key: name.into(),
+            is_folder: false,
+            size: metadata.len(),
+        },
+        modified: metadata.modified().ok(),
+    };
+    if !copy_one(root, base, &item, progress)? {
+        return Err("That name is already in use.".into());
+    }
+    Ok(())
+}
+
 fn copy_one(
     root: &Path,
     base: &Path,

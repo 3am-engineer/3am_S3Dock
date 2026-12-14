@@ -82,11 +82,16 @@ Choose **Connect storage** and select AWS S3, Cloudflare R2, MinIO, Backblaze B2
 
 You can also import [connection JSON](examples/README.md) or a [workspace](examples/workspaces/README.md) with several connections and explicit bucket lists. The repository includes [YAML](examples/workspaces/aws-s3.3am) and [JSON](examples/workspaces/multi-storage.3am) workspace templates.
 
+Choose **Export workspace** beside **Import workspace** to save a `.3am` file. Select the connections to include and expand each one to pick individual buckets.
+
 Credentials stay in memory for the session. Workspace exports use placeholders by default. Selecting **Include connection credentials** writes the keys and any session token to the exported file in plain text. Keep those exports private.
 
 ## Browse and transfer
 
 - Choose a folder or bucket in each pane. Filter the entries loaded in the current folder, inspect object metadata and versions, or open an image, audio, video, or PDF preview.
+- Select a file or folder and use **Rename** (F2). You can also rename a file from its preview or use **Duplicate** to make another copy. Choose an unused name in the current folder.
+- In a bucket, rename and duplicate use a server-side copy for files up to 5 GiB. Folder rename includes nested files and empty folder markers, up to 10,000 objects. It checks the destination is unused and verifies all copies before removing originals. S3 operations are multi-step. If interrupted, check both locations before retrying. Earlier versions stay with the original key. If deletion fails, check both names.
+- Use **Copy paths** to copy local paths or `s3://` addresses for selected files and folders, one per line.
 - Drag a selection to the other pane or use **Copy selected**. Review the destination, file count, and size before starting. Bucket-to-bucket copies stream through your computer and can incur provider transfer charges.
 - Share an object with an expiring download URL. For folder deletion, the app lists the keys for review before deleting them. Bucket versioning determines whether older versions remain.
 
@@ -113,7 +118,11 @@ From the project root, seed the emulator and run the suite, including the integr
 cargo test --locked --manifest-path src-tauri/Cargo.toml -- --include-ignored --test-threads=1
 ```
 
-## Package for macOS
+## Desktop packages
+
+Successful pushes and manual runs of [Desktop builds](https://github.com/3am-engineer/3am_S3Dock/actions/workflows/desktop.yml) retain test installers and SHA-256 checksums for 14 days. Sign in to GitHub, open the run for the commit you want, and download the artifact for your OS and architecture. These development packages can trigger operating system warnings.
+
+### Package for macOS
 
 ```sh
 npm run package
@@ -121,6 +130,8 @@ npm run package
 ```
 
 The packager writes a ZIP and DMG for the host architecture under `releases/`. It uses an installed Developer ID Application identity when available and falls back to ad-hoc signing for local builds. Set `APPLE_SIGNING_IDENTITY` to select a certificate and `NOTARY_PROFILE` to notarize with a configured Keychain profile.
+
+For a public macOS build, run `NOTARY_PROFILE=3am-notary npm run package -- --release` with your configured Keychain profile. This mode requires a Developer ID Application identity and valid notary credentials before building. Distribute the DMG only after the packager completes all ticket and Gatekeeper checks.
 
 ## Contributing
 

@@ -760,6 +760,35 @@ textarea {
   overflow-wrap: anywhere;
 }
 
+.workspace-export {
+  max-height: 90vh;
+  overflow-y: auto;
+}
+.export-list {
+  margin: 14px 0 0;
+  padding: 4px 12px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  font-size: 12px;
+  min-width: 0;
+}
+.export-list details {
+  margin: 0 0 10px 24px;
+}
+.export-list summary {
+  cursor: pointer;
+  color: var(--accent);
+}
+.export-list .export-choice {
+  margin: 8px 0;
+  overflow-wrap: anywhere;
+}
+.export-choice small {
+  display: block;
+  color: var(--muted);
+  margin-top: 2px;
+}
+.workspace-export .export-choice,
 .workspace-export .export-credentials {
   display: flex;
   flex-direction: row;
@@ -767,6 +796,7 @@ textarea {
   justify-content: flex-start;
   gap: 8px;
 }
+.workspace-export .export-choice > input[type="checkbox"],
 .workspace-export .export-credentials > input[type="checkbox"] {
   width: 16px;
   height: 16px;

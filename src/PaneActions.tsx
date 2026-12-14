@@ -1,11 +1,22 @@
 import { useEffect, useRef, useState, useCallback } from "react";
-import { FolderPlus, Trash2 } from "lucide-react";
+import { CopyPlus, FolderPlus, Pencil, Trash2 } from "lucide-react";
 import type { ObjectEntry } from "./types";
 import type { PaneLocation } from "./paneLocation";
 import { locationLabel } from "./paneLocation";
+import { Channel } from "@tauri-apps/api/core";
 import { call } from "./api";
 import FileIcon from "./FileIcon";
 import useDialogFocus from "./useDialogFocus";
+export type PaneAction = "folder" | "delete" | "rename" | "duplicate";
+
+function initialName(action: PaneAction, entry?: ObjectEntry) {
+  if (!entry || action === "delete") return "";
+  if (action !== "duplicate") return entry.name;
+  const dot = entry.name.lastIndexOf(".");
+  const end = dot > 0 ? dot : entry.name.length;
+  return entry.name.slice(0, end) + " copy" + entry.name.slice(end);
+}
+
 export default function PaneActions({
   action,
   location,
@@ -13,16 +24,30 @@ export default function PaneActions({
   paneId,
   onClose,
   onDone,
+  onRefresh,
+  onFolderRenamed,
 }: {
-  action: "folder" | "delete";
+  action: PaneAction;
   location: PaneLocation;
   selected: ObjectEntry[];
   paneId: string;
   onClose: () => void;
   onDone: (message: string) => void;
+  onRefresh: () => void;
+  onFolderRenamed: (prefix: string, newPrefix: string) => void;
 }) {
-  const [name, setName] = useState(""),
+  const entry = selected[0];
+  const changing = action === "rename" || action === "duplicate";
+  const title = action === "rename" ? "Rename" : "Duplicate";
+  const Icon = {
+    folder: FolderPlus,
+    delete: Trash2,
+    rename: Pencil,
+    duplicate: CopyPlus,
+  }[action];
+  const [name, setName] = useState(() => initialName(action, entry)),
     [error, setError] = useState(""),
+    [progress, setProgress] = useState(""),
     [busy, setBusy] = useState(false),
     [preparing, setPreparing] = useState(action === "delete"),
     [plan, setPlan] = useState<{
@@ -66,33 +91,68 @@ export default function PaneActions({
     };
   }, []);
   async function execute() {
+    if (executing.current) return;
     executing.current = true;
     setBusy(true);
     setError("");
     try {
-      if (action === "folder") {
+      if (action !== "delete") {
         if (
           !name.trim() ||
           /[\/\\\x00-\x1f]/.test(name) ||
           [".", ".."].includes(name.trim())
         )
-          throw Error(
-            "Enter a folder name without slashes or control characters.",
+          throw Error("Enter a name without slashes or control characters.");
+        if (changing) {
+          const args = { action, name: name.trim() };
+          if (location.kind === "remote" && entry.isFolder) {
+            const updates = new Channel<string>();
+            updates.onmessage = setProgress;
+            setProgress("Checking folder contents…");
+            await call("rename_remote_folder", {
+              connectionId: location.connectionId,
+              bucket: location.bucket,
+              prefix: entry.key,
+              name: args.name,
+              updates,
+            });
+            onFolderRenamed(entry.key, location.prefix + args.name + "/");
+          } else if (location.kind === "remote")
+            await call("change_remote_file", {
+              ...args,
+              connectionId: location.connectionId,
+              bucket: location.bucket,
+              key: entry.key,
+              etag: entry.etag,
+            });
+          else if (location.kind === "local" && location.root)
+            await call("change_local_entry", {
+              ...args,
+              rootId: location.root.id,
+              relative: entry.key,
+            });
+          else throw Error("Choose a location first.");
+          onDone(
+            action === "rename"
+              ? `Renamed to ${args.name}`
+              : `Created ${args.name}`,
           );
-        if (location.kind === "remote")
-          await call("create_folder", {
-            connectionId: location.connectionId,
-            bucket: location.bucket,
-            prefix: location.prefix,
-            name: name.trim(),
-          });
-        else if (location.kind === "local" && location.root)
-          await call("create_local_folder", {
-            rootId: location.root.id,
-            relative: location.relative,
-            name: name.trim(),
-          });
-        onDone("Folder created");
+        } else {
+          if (location.kind === "remote")
+            await call("create_folder", {
+              connectionId: location.connectionId,
+              bucket: location.bucket,
+              prefix: location.prefix,
+              name: name.trim(),
+            });
+          else if (location.kind === "local" && location.root)
+            await call("create_local_folder", {
+              rootId: location.root.id,
+              relative: location.relative,
+              name: name.trim(),
+            });
+          onDone("Folder created");
+        }
       } else if (plan) {
         const result = await call<{ deleted: number; failed: string[] }>(
           "execute_delete",
@@ -103,8 +163,11 @@ export default function PaneActions({
           `${result.deleted} deleted${result.failed.length ? ` · ${result.failed.length} failed: ${result.failed.slice(0, 3).join("; ")}` : ""}`,
         );
       }
+      onRefresh();
       onClose();
     } catch (e) {
+      // A bucket copy can succeed even when the subsequent delete fails.
+      if (changing && location.kind === "remote") onRefresh();
       setError(String(e));
       if (action === "delete") {
         setPlan(null);
@@ -129,27 +192,41 @@ export default function PaneActions({
         }}
       >
         <div className={`modal-symbol ${action === "delete" ? "danger" : ""}`}>
-          {action === "delete" ? (
-            <Trash2 size={24} />
-          ) : (
-            <FolderPlus size={24} />
-          )}
+          <Icon size={24} />
         </div>
         <h2 id={`${paneId}-action-title`}>
           {action === "folder"
             ? "Create a folder"
-            : selected.length === 1
-              ? `Delete “${selected[0].name}”?`
-              : `Delete ${selected.length} selected items?`}
+            : changing
+              ? `${title} “${entry.name}”`
+              : selected.length === 1
+                ? `Delete “${selected[0].name}”?`
+                : `Delete ${selected.length} selected items?`}
         </h2>
         <p>
-          {action === "folder" ? "In" : "Remove from"} {locationLabel(location)}
+          {action === "delete" ? "Remove from" : "In"} {locationLabel(location)}
         </p>
-        {action === "folder" ? (
+        {action === "rename" && location.kind === "remote" && (
+          <p>
+            {entry.isFolder
+              ? "S3Dock copies all files and subfolders and verifies the full folder before removing originals. Use an unused folder name."
+              : "S3Dock copies the file, verifies the copy, then removes the original."}{" "}
+            Previous versions stay under the old name.
+          </p>
+        )}
+        {action !== "delete" ? (
           <label>
-            Folder name
+            {changing ? "New name" : "Folder name"}
             <input
               autoFocus
+              onFocus={(e) => {
+                if (!changing) return;
+                const dot = name.lastIndexOf(".");
+                e.target.setSelectionRange(
+                  0,
+                  !entry.isFolder && dot > 0 ? dot : name.length,
+                );
+              }}
               required
               value={name}
               onChange={(e) => setName(e.target.value)}
@@ -182,6 +259,7 @@ export default function PaneActions({
             </p>
           </>
         )}
+        {busy && progress && <p role="status">{progress}</p>}
         {error && (
           <p className="form-error" role="alert">
             {error}
@@ -201,6 +279,7 @@ export default function PaneActions({
             disabled={
               busy ||
               preparing ||
+              (changing && (!name.trim() || name.trim() === entry.name)) ||
               (action === "delete" && (!plan || !plan.objectCount))
             }
           >
@@ -208,9 +287,11 @@ export default function PaneActions({
               ? "Working…"
               : action === "folder"
                 ? "Create folder"
-                : selected.length === 1
-                  ? `Delete ${selected[0].name}`
-                  : "Delete selected items"}
+                : changing
+                  ? title
+                  : selected.length === 1
+                    ? `Delete ${selected[0].name}`
+                    : "Delete selected items"}
           </button>
         </footer>
       </form>

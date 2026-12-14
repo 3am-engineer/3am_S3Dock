@@ -1,5 +1,6 @@
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 
+mod entry_actions;
 mod local_copy;
 use local_copy::*;
 mod workspace_export;
@@ -37,6 +38,9 @@ fn main() {
             discard_local_copy,
             execute_local_copy,
             create_local_folder,
+            entry_actions::change_local_entry,
+            entry_actions::change_remote_file,
+            entry_actions::rename_remote_folder,
             prepare_remote_copy,
             execute_remote_copy,
             discard_remote_copy,

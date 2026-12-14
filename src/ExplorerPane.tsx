@@ -1,6 +1,9 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import {
   Laptop,
+  Pencil,
+  CopyPlus,
+  ClipboardCopy,
   HardDrive,
   ArrowLeft,
   ArrowRight,
@@ -22,12 +25,12 @@ import {
   LoaderCircle,
 } from "lucide-react";
 import type { Connection, ObjectEntry, ObjectPage } from "./types";
-import { call } from "./api";
+import { call, copyText } from "./api";
 import { formatBytes, fileType, sortObjects } from "./utils";
 import FileIcon from "./FileIcon";
 import ProviderIcon from "./ProviderIcon";
 import PaneInspector from "./PaneInspector";
-import PaneActions from "./PaneActions";
+import PaneActions, { type PaneAction } from "./PaneActions";
 import {
   atPath,
   destination,
@@ -53,6 +56,7 @@ export default function ExplorerPane({
   active,
   onActivate,
   onLocation,
+  onOtherLocation,
   onConnect,
   onImport,
   notify,
@@ -67,6 +71,7 @@ export default function ExplorerPane({
   active: boolean;
   onActivate: () => void;
   onLocation: (l: PaneLocation) => void;
+  onOtherLocation: (l: PaneLocation) => void;
   onConnect: () => void;
   onImport: () => void;
   notify: (message: string) => void;
@@ -93,7 +98,7 @@ export default function ExplorerPane({
       tab: string;
     } | null>(null),
     [action, setAction] = useState<{
-      type: "folder" | "delete";
+      type: PaneAction;
       location: PaneLocation;
       selected: ObjectEntry[];
     } | null>(null);
@@ -320,6 +325,43 @@ export default function ExplorerPane({
       selectedEntries.length === 1 && !selectedEntries[0].isFolder
         ? selectedEntries[0]
         : null;
+  const canChange = ready && !loading && !transfer.busy && !uploading;
+  const renameEntry = selectedEntries.length === 1 ? selectedEntries[0] : null;
+  function rename(entry: ObjectEntry) {
+    setInspector(null);
+    setAction({ type: "rename", location, selected: [entry] });
+  }
+  async function copyPaths() {
+    try {
+      const paths = selectedEntries.map((entry) => {
+        if (location.kind === "remote")
+          return `s3://${location.bucket}/${entry.key}`;
+        if (location.kind !== "local" || !location.root)
+          throw Error("Choose a local folder first.");
+        const rootPath = location.root.path;
+        const separator = rootPath.startsWith("/") ? "/" : "\\";
+        return (
+          rootPath +
+          (rootPath.endsWith(separator) ? "" : separator) +
+          entry.key.replaceAll("/", separator)
+        );
+      });
+      await copyText(paths.join("\n"));
+      notify(
+        paths.length === 1 ? "Path copied" : `${paths.length} paths copied`,
+      );
+    } catch (error) {
+      notify(String(error));
+    }
+  }
+  function refreshLocation() {
+    const sameFolder =
+      location.kind === "local" && other.kind === "local"
+        ? locationLabel(location) === locationLabel(other)
+        : sourceKey === locationKey(other) && path === locationPath(other);
+    if (sameFolder) transfer.refreshPanes();
+    else setRefresh((v) => v + 1);
+  }
   function inspect(entry: ObjectEntry, tab = "preview") {
     setInspector({ entry, location, tab });
   }
@@ -356,6 +398,25 @@ export default function ExplorerPane({
       className={`explorer-pane ${active ? "pane-active" : ""}`}
       id={`${id}-pane`}
       aria-label={`${label} explorer`}
+      onKeyDown={(e) => {
+        if (
+          e.key !== "F2" ||
+          !canChange ||
+          document.querySelector('[role="dialog"]')
+        )
+          return;
+        const target = e.target as HTMLElement;
+        if (target.matches("input:not([type=checkbox]), select, textarea"))
+          return;
+        const row = target.closest<HTMLElement>(".explorer-entry");
+        const item = row
+          ? entries.find((entry) => entry.key === row.dataset.key)
+          : renameEntry;
+        if (item) {
+          e.preventDefault();
+          rename(item);
+        }
+      }}
       onPointerDownCapture={onActivate}
       onFocusCapture={onActivate}
     >
@@ -588,6 +649,36 @@ export default function ExplorerPane({
         </button>
         <button
           className="icon-button"
+          aria-label={`${label} rename`}
+          title="Rename a file or folder (F2)"
+          disabled={!canChange || !renameEntry}
+          onClick={() => renameEntry && rename(renameEntry)}
+        >
+          <Pencil size={16} />
+        </button>
+        <button
+          className="icon-button"
+          aria-label={`${label} duplicate file`}
+          title="Duplicate file"
+          disabled={!canChange || !single}
+          onClick={() =>
+            single &&
+            setAction({ type: "duplicate", location, selected: [single] })
+          }
+        >
+          <CopyPlus size={16} />
+        </button>
+        <button
+          className="icon-button"
+          aria-label={`${label} copy paths`}
+          title={location.kind === "remote" ? "Copy S3 paths" : "Copy paths"}
+          disabled={!ready || !selectedEntries.length}
+          onClick={() => void copyPaths()}
+        >
+          <ClipboardCopy size={16} />
+        </button>
+        <button
+          className="icon-button"
           aria-label={`${label} delete selected`}
           title={
             location.kind === "remote"
@@ -689,6 +780,7 @@ export default function ExplorerPane({
             {visible.map((entry) => (
               <div
                 key={entry.key}
+                data-key={entry.key}
                 className={`explorer-entry ${selected.includes(entry.key) ? "selected" : ""} ${entry.isFolder ? "folder-drop-target" : ""}`}
                 tabIndex={0}
                 role="group"
@@ -803,6 +895,7 @@ export default function ExplorerPane({
           entry={inspector.entry}
           location={inspector.location}
           initialTab={inspector.tab}
+          onRename={canChange ? () => rename(inspector.entry) : undefined}
           onClose={closeInspector}
         />
       )}
@@ -813,10 +906,19 @@ export default function ExplorerPane({
           location={action.location}
           selected={action.selected}
           onClose={closeAction}
-          onDone={(message) => {
-            notify(message);
-            setRefresh((v) => v + 1);
+          onDone={notify}
+          onFolderRenamed={(prefix, newPrefix) => {
+            if (
+              other.kind === "remote" &&
+              sourceKey === locationKey(other) &&
+              other.prefix.startsWith(prefix)
+            )
+              onOtherLocation({
+                ...other,
+                prefix: newPrefix + other.prefix.slice(prefix.length),
+              });
           }}
+          onRefresh={refreshLocation}
         />
       )}
     </section>

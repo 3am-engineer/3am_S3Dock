@@ -4937,8 +4937,10 @@ dependencies = [
  "aws-sdk-s3",
  "base64 0.22.1",
  "mime_guess",
+ "percent-encoding",
  "reqwest",
  "rfd",
+ "rustix",
  "serde",
  "serde_json",
  "tauri",
@@ -4947,6 +4949,7 @@ dependencies = [
  "tokio",
  "url",
  "uuid",
+ "windows-sys 0.61.2",
 ]
 
 [[package]]

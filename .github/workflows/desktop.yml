@@ -29,3 +29,33 @@ jobs:
       - run: npm test
       - run: npm run build:desktop
       - run: cargo test --locked --manifest-path src-tauri/Cargo.toml
+      - name: Collect test installer and checksum
+        if: github.event_name != 'pull_request'
+        shell: bash
+        run: |
+          set -euo pipefail
+          shopt -s nullglob
+          case "$RUNNER_OS" in
+            Linux) packages=(src-tauri/target/release/bundle/deb/*.deb) ;;
+            Windows) packages=(src-tauri/target/release/bundle/nsis/*-setup.exe) ;;
+            macOS) packages=(src-tauri/target/release/bundle/dmg/*.dmg) ;;
+          esac
+          test "${#packages[@]}" -eq 1
+          mkdir installer
+          cp "${packages[0]}" installer/
+          cd installer
+          if [[ "$RUNNER_OS" == "macOS" ]]; then
+            shasum -a 256 ./* > SHA256SUMS.txt
+            shasum -a 256 -c SHA256SUMS.txt
+          else
+            sha256sum ./* > SHA256SUMS.txt
+            sha256sum -c SHA256SUMS.txt
+          fi
+      - name: Retain test installer
+        if: github.event_name != 'pull_request'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: 3am_S3Dock-test-${{ runner.os }}-${{ runner.arch }}-${{ github.sha }}
+          path: installer/
+          if-no-files-found: error
+          retention-days: 14
