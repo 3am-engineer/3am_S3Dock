@@ -60,7 +60,7 @@
 
         <div class="nav-actions">
           <a href="#download" class="btn btn-dark btn-sm">
-            Build from source
+            Download
             <svg viewBox="0 0 16 16" fill="none" aria-hidden="true">
               <path
                 d="M8 2.5v7.75m0 0 3-3m-3 3-3-3M2.5 12.5h11"
@@ -110,7 +110,7 @@
                     stroke-linejoin="round"
                   />
                 </svg>
-                Build for your desktop
+                Get the desktop app
               </a>
               <a href="#explorer" class="btn btn-surface btn-lg">
                 Try Live S3 Explorer
@@ -178,7 +178,7 @@
         </div>
 
         <!-- ================================================================
-             FAITHFUL INTERACTIVE 3am_S3Dock v0.8.1 DESKTOP EXPLORER STAGE
+             FAITHFUL INTERACTIVE 3am_S3Dock v0.9.0 DESKTOP EXPLORER STAGE
              ================================================================ -->
         <div class="explorer-stage-wrap container" id="explorer">
           <div class="stage-toolbar reveal">
@@ -441,7 +441,7 @@
               <!-- Bottom Status Bar -->
               <footer class="rd-statusbar mono">
                 <span><i class="signal-dot"></i> Connected · AWS S3 · eu-central-1</span>
-                <span>Credentials stay on your device · v0.8.1</span>
+                <span>Credentials stay on your device · v0.9.0</span>
               </footer>
             </div>
           </div>
@@ -855,7 +855,33 @@
               class="download-logo-img"
               height="44"
             />
-            <h2>Build <em>3am_S3Dock</em><br />on your computer.</h2>
+            <h2>Get <em>3am_S3Dock</em></h2>
+            <div class="release-picker">
+              <div class="release-options" role="group" aria-label="Operating system" hidden>
+                <button type="button" data-platform="windows">Windows</button>
+                <button type="button" data-platform="macos">macOS</button>
+                <button type="button" data-platform="linux">Linux</button>
+              </div>
+              <section data-package="windows" aria-label="Windows downloads">
+                <h3>Windows 10 and 11 · x64</h3>
+                <p>The preview installer is unsigned. Windows may show an unknown publisher warning or block installation.</p>
+                <a class="btn btn-dark" href="https://github.com/3am-engineer/3am_S3Dock/releases/download/v0.9.0/3am_S3Dock_0.9.0_x64-setup.exe">Download Windows preview</a>
+              </section>
+              <section data-package="macos" aria-label="macOS downloads">
+                <h3>macOS · Apple silicon and Intel</h3>
+                <p>Build the app on your Mac while the notarized installer is pending.</p>
+                <a class="btn btn-dark" href="./source/build-desktop.sh" download>Get the macOS build script</a>
+                <p>After installing the tools below, run <code>sh build-desktop.sh</code> in the download folder.</p>
+              </section>
+              <section data-package="linux" aria-label="Linux downloads">
+                <h3>Linux · x86-64</h3>
+                <p>Choose the Debian package for Ubuntu or Debian, or use the portable AppImage.</p>
+                <a class="btn btn-dark" href="https://github.com/3am-engineer/3am_S3Dock/releases/download/v0.9.0/3am_S3Dock_0.9.0_amd64.deb">Download .deb</a>
+                <a class="btn btn-surface" href="https://github.com/3am-engineer/3am_S3Dock/releases/download/v0.9.0/3am_S3Dock_0.9.0_amd64.AppImage">Download AppImage</a>
+              </section>
+              <p class="dl-note"><a href="https://github.com/3am-engineer/3am_S3Dock/releases/tag/v0.9.0">v0.9.0 release notes</a> · <a href="https://github.com/3am-engineer/3am_S3Dock/releases/download/v0.9.0/SHA256SUMS.txt">Checksums</a> · <a href="https://github.com/3am-engineer/3am_S3Dock/blob/main/CODE_SIGNING.md">Code signing policy</a></p>
+            </div>
+            <h3 id="build-source">Build from source</h3>
             <p class="download-lead">Install Node.js 22.13 or newer, npm, and Rust 1.94.1 or newer. Choose your platform for the native tools and package format.</p>
             <section class="build-prompts" id="ai-build" aria-labelledby="ai-build-heading">
               <h3 id="ai-build-heading">Build with your AI client</h3>
@@ -902,7 +928,8 @@ sudo apt install build-essential cmake pkg-config libwebkit2gtk-4.1-dev libssl-d
 
           <div class="footer-col">
             <h4 class="mono">Get S3Dock</h4>
-            <a href="#download">Build instructions</a>
+            <a href="#download">Downloads</a>
+            <a href="#build-source">Build instructions</a>
             <a href="#ai-build">AI build prompts</a>
             <a href="./source/3am_S3Dock.zip">Source ZIP</a>
             <a href="https://github.com/3am-engineer/3am_S3Dock/blob/main/CONTRIBUTING.md">Contributing guide</a>
@@ -918,7 +945,7 @@ sudo apt install build-essential cmake pkg-config libwebkit2gtk-4.1-dev libssl-d
 
         <div class="footer-bottom mono">
           <span>© 2026 3am engineering · powered by <a href="https://3am.engineer" target="_blank" rel="noopener">3am_</a></span>
-          <span>v0.8.1 · engineer.threeam.dock · MIT-licensed software</span>
+          <span>v0.9.0 · engineer.threeam.dock · MIT-licensed software</span>
         </div>
       </div>
     </footer>

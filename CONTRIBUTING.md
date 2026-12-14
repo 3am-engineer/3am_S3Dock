@@ -46,3 +46,12 @@ Contributions to the project source use the [MIT License](LICENSE). Preserve thi
 Run `node scripts/stage-website.mjs` in a Git checkout. It prints a temporary directory containing the website, the source archive, its SHA-256 manifest, and the standalone builder, all from the current commit. To preview, run `python3 -m http.server 8000 --directory <staged-directory>` and open `http://localhost:8000`.
 
 For maintainers with Cloudflare deployment access, run `wrangler deploy --config <staged-directory>/wrangler.jsonc`. Use the staged directory so the build script and archive are published together.
+
+## Publish a free S3Dock release
+
+The signing workflow is reserved for the public MIT-licensed S3Dock repository. Keep paid software, private repositories, and their keys outside this process.
+
+1. Match the version in the app, package files, Tauri configuration, website, and download URLs. Test the commit on all three platforms. Push the reviewed commit and its matching `vX.Y.Z` tag.
+2. The tag workflow runs the platform builds and Trivy, checks the repository and license, and creates a GitHub draft. Review the logs and verify the draft installers against the SHA-256 files in that run's artifacts. Treat the macOS CI disk image as a test build until it passes the [public packaging checks](README.md#package-for-macos).
+3. On the signing Mac, use a clean checkout of the tag and run `npm ci`. Put only the reviewed EXE, DEB and AppImage into a fresh folder outside the checkout. Run `node scripts/sign-release.mjs <folder> <path-to-S3Dock-key>`. Keep the private key and a protected backup outside the repository. The adjacent public key must match the app configuration.
+4. Attach the resulting `.sig` files, `latest.json`, and `SHA256SUMS.txt` to the draft. Check the release notes for installation steps, the [code signing policy](CODE_SIGNING.md), and current platform signing status. Publish after approval, verify the public downloads and updater feed, then deploy the website from that tag.

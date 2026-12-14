@@ -1,8 +1,42 @@
 /* ==========================================================================
-   s3dock.3am.engineer — Cinematic Motion Engine & 3am_S3Dock v0.8.1
+   s3dock.3am.engineer — Cinematic Motion Engine & 3am_S3Dock v0.9.0
    ========================================================================== */
 
 (() => {
+  const options = document.querySelector(".release-options");
+  if (options) {
+    const platforms = options.querySelectorAll("[data-platform]");
+    const packages = document.querySelectorAll("[data-package]");
+    function selectPlatform(os) {
+      for (const button of platforms) {
+        button.setAttribute("aria-pressed", String(button.dataset.platform === os));
+      }
+      for (const panel of packages) panel.hidden = panel.dataset.package !== os;
+      for (const details of document.querySelectorAll("[data-build-os]")) {
+        details.open = details.dataset.buildOs === os;
+      }
+    }
+    for (const button of platforms) {
+      button.addEventListener("click", () => selectPlatform(button.dataset.platform));
+    }
+    const detected = document.querySelector("[data-build-os][open]")?.dataset.buildOs;
+    if (detected) selectPlatform(detected);
+    if (detected === "linux" || detected === "windows") {
+      const warnIfUnsupported = (arch, bits) => {
+        if (!/arm|aarch|riscv|i[3-6]86|ppc/i.test(arch) && bits !== "32") return;
+        const current = document.querySelector(`[data-package="${detected}"]`);
+        current.querySelector("h3").textContent = "Build for your processor";
+        current.querySelector("p").textContent = "The downloadable installer is for x86-64. Use the source instructions for your device.";
+        for (const link of current.querySelectorAll(".btn")) link.remove();
+      };
+      warnIfUnsupported(navigator.userAgent, "");
+      navigator.userAgentData?.getHighEntropyValues?.(["architecture", "bitness"])
+        .then(({architecture, bitness}) => warnIfUnsupported(architecture, bitness))
+        .catch(() => {});
+    }
+    options.hidden = false;
+  }
+
   const prefersReducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
   /* ------------------------------------------------------------------------
@@ -219,7 +253,7 @@
   }
 
   /* ------------------------------------------------------------------------
-     4. Faithful Interactive 3am_S3Dock v0.8.1 Desktop App
+     4. Faithful Interactive 3am_S3Dock v0.9.0 Desktop App
      ------------------------------------------------------------------------ */
   const PANE_PRESETS = {
     "local-bucket": {
@@ -299,7 +333,7 @@
           { id: "r21", name: "thumbnails", kind: "folder", size: "—", bytes: 0, selected: false },
           { id: "r22", name: "edge-config.yaml", kind: "data", size: "6.1 KB", bytes: 0.01, selected: false, mime: "application/yaml", etag: '"d102a7e449-1"' },
           { id: "r23", name: "poster-light.png", kind: "image", size: "820 KB", bytes: 0.82, selected: false, mime: "image/png", etag: '"6c91be218a-1"' },
-          { id: "r24", name: "3am_S3Dock-0.8.1.dmg", kind: "executable", size: "14.4 MB", bytes: 14.4, selected: false, mime: "application/octet-stream", etag: '"7f5052dc95-2"' },
+          { id: "r24", name: "3am_S3Dock-0.9.0.dmg", kind: "executable", size: "14.4 MB", bytes: 14.4, selected: false, mime: "application/octet-stream", etag: '"7f5052dc95-2"' },
         ],
       },
     },
@@ -792,7 +826,7 @@
 
   const TOUR_VIEWS = [
     {
-      badge: "v0.8.1 · SYMMETRIC ARCHITECTURE",
+      badge: "v0.9.0 · SYMMETRIC ARCHITECTURE",
       title: "Local ↔ Bucket · Bucket ↔ Bucket · Local ↔ Local",
       footLeft: "Independent breadcrumbs, history, filters, and List/Grid view per pane",
       footRight: "Up to 10,000 entries per copy plan",
@@ -1101,7 +1135,7 @@ print(json.dumps(workspace, indent=2))`,
     { kind: "code", label: "Code", sample: "storage.rs", exts: "JS, TS, PY, RS" },
     { kind: "data", label: "Data", sample: "multi-storage.3am", exts: "JSON, YAML, XML" },
     { kind: "font", label: "Fonts", sample: "Geist-Medium.woff2", exts: "TTF, OTF, WOFF" },
-    { kind: "executable", label: "Apps", sample: "3am_S3Dock-0.8.1.dmg", exts: "DMG, EXE, APP" },
+    { kind: "executable", label: "Apps", sample: "3am_S3Dock-0.9.0.dmg", exts: "DMG, EXE, APP" },
     { kind: "file", label: "Other", sample: "snapshot.bin", exts: "Unrecognized types" },
   ];
 

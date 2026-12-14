@@ -8,6 +8,16 @@ Browse local folders and S3-compatible buckets side by side on your desktop. Eac
 
 **Website:** [s3dock.3am.engineer](https://s3dock.3am.engineer/)
 
+## Download
+
+Get the [latest release](https://github.com/3am-engineer/3am_S3Dock/releases/latest) or [choose your platform](https://s3dock.3am.engineer/#download). Check the [code signing policy](CODE_SIGNING.md) for publisher status, privacy, and removal instructions.
+
+- **Linux x86-64** — Install the `.deb` with `sudo apt install ./3am_S3Dock_0.9.0_amd64.deb`. For the portable AppImage, mark it executable in your file manager before opening it.
+- **Windows x64** — The preview installer is unsigned. Windows may show an unknown publisher warning or block installation.
+- **macOS** — Use the source build below for Apple silicon or Intel while Developer ID signing and notarization are pending.
+
+Open **Settings → Software updates** for a manual check or enable automatic checks at startup. You choose when to install. S3Dock verifies the package signature and version before installing an update.
+
 ## Build on your computer
 
 Build on the operating system where you want to run the app. Install [Node.js](https://nodejs.org/) 22.13+ (22 LTS or 24 LTS), npm, and [Rust](https://rustup.rs/) 1.94.1 or later. The first build downloads dependencies and compiles the Rust backend.
