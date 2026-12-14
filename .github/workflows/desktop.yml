@@ -21,13 +21,25 @@ jobs:
         if: runner.os == 'Linux'
         run: |
           sudo apt-get update
-          sudo apt-get install -y build-essential cmake pkg-config libwebkit2gtk-4.1-dev libssl-dev libayatana-appindicator3-dev librsvg2-dev libxdo-dev libwayland-dev
+          sudo apt-get install -y build-essential cmake pkg-config libwebkit2gtk-4.1-dev libssl-dev libayatana-appindicator3-dev librsvg2-dev libxdo-dev libwayland-dev libfuse2t64
       - uses: Swatinem/rust-cache@v2
         with:
           workspaces: src-tauri
       - run: npm ci
       - run: npm test
-      - run: npm run build:desktop
+      - name: Build the desktop installers
+        shell: bash
+        env:
+          APPIMAGE_EXTRACT_AND_RUN: "1"
+        run: |
+          if [[ "$RUNNER_OS" == "Linux" ]]; then
+            npm run tauri -- build --bundles deb,appimage -- --locked
+          elif [[ "$RUNNER_OS" == "macOS" && "$GITHUB_REF_TYPE" == "tag" ]]; then
+            rustup target add x86_64-apple-darwin
+            npm run tauri -- build --target universal-apple-darwin -- --locked
+          else
+            npm run build:desktop
+          fi
       - run: cargo test --locked --manifest-path src-tauri/Cargo.toml
       - name: Collect test installer and checksum
         if: github.event_name != 'pull_request'
@@ -35,14 +47,23 @@ jobs:
         run: |
           set -euo pipefail
           shopt -s nullglob
+          bundle=src-tauri/target/release/bundle
+          if [[ "$RUNNER_OS" == "macOS" && "$GITHUB_REF_TYPE" == "tag" ]]; then
+            bundle=src-tauri/target/universal-apple-darwin/release/bundle
+          fi
           case "$RUNNER_OS" in
-            Linux) packages=(src-tauri/target/release/bundle/deb/*.deb) ;;
-            Windows) packages=(src-tauri/target/release/bundle/nsis/*-setup.exe) ;;
-            macOS) packages=(src-tauri/target/release/bundle/dmg/*.dmg) ;;
+            Linux) packages=("$bundle"/deb/*.deb) ;;
+            Windows) packages=("$bundle"/nsis/*-setup.exe) ;;
+            macOS) packages=("$bundle"/dmg/*.dmg) ;;
           esac
           test "${#packages[@]}" -eq 1
           mkdir installer
           cp "${packages[0]}" installer/
+          if [[ "$RUNNER_OS" == "Linux" ]]; then
+            images=("$bundle"/appimage/*.AppImage)
+            test "${#images[@]}" -eq 1
+            cp "${images[0]}" installer/
+          fi
           cd installer
           if [[ "$RUNNER_OS" == "macOS" ]]; then
             shasum -a 256 ./* > SHA256SUMS.txt
@@ -59,3 +80,42 @@ jobs:
           path: installer/
           if-no-files-found: error
           retention-days: 14
+
+  scan:
+    if: github.repository == '3am-engineer/3am_S3Dock' && startsWith(github.ref, 'refs/tags/v')
+    permissions:
+      contents: read
+      security-events: write
+    uses: ./.github/workflows/trivy.yml
+
+  draft:
+    if: github.repository == '3am-engineer/3am_S3Dock' && startsWith(github.ref, 'refs/tags/v')
+    needs: [desktop, scan]
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
+        with:
+          path: candidates
+      - name: Verify the MIT project and create a draft for maintainer signing
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          set -euo pipefail
+          version=$(node -p 'require("./package.json").version')
+          test "$GITHUB_REF_NAME" = "v$version"
+          test "$(node -p 'require("./package.json").license')" = MIT
+          test "$(head -n1 LICENSE)" = "MIT License"
+          test "$(gh repo view --json visibility --jq .visibility)" = PUBLIC
+          for folder in candidates/3am_S3Dock-test-*; do
+            (cd "$folder" && sha256sum -c SHA256SUMS.txt)
+          done
+          gh release create "$GITHUB_REF_NAME" --verify-tag --draft --generate-notes \
+            --title "3am_S3Dock $GITHUB_REF_NAME" \
+            --notes 'Maintainer review pending. [Code signing policy](https://github.com/3am-engineer/3am_S3Dock/blob/main/CODE_SIGNING.md)' \
+            candidates/*/*.deb candidates/*/*.AppImage candidates/*/*-setup.exe

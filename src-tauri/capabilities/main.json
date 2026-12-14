@@ -6,6 +6,8 @@
   ],
   "permissions": [
     "core:default",
+    "updater:allow-check",
+    "updater:allow-download-and-install",
     "clipboard-manager:allow-write-text",
     "core:window:allow-set-theme"
   ]

@@ -426,6 +426,8 @@ textarea {
 }
 .settings-modal:has(.file-color-settings) {
   width: 680px;
+  max-height: 90vh;
+  overflow-y: auto;
 }
 .workspace-label {
   gap: 8px;
@@ -813,4 +815,18 @@ textarea {
 }
 .app-header .brand {
   min-width: 190px;
+}
+
+.settings-modal .update-option {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 8px;
+  margin: 8px 0;
+}
+.settings-modal .update-option > input[type="checkbox"] {
+  width: 16px;
+  height: 16px;
+  margin: 0;
+  padding: 0;
 }

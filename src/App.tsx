@@ -26,6 +26,7 @@ import ConnectionDialog from "./ConnectionDialog";
 import type { ConnectionMode } from "./ConnectionImport";
 import WorkspaceImport from "./WorkspaceImport";
 import type { OpenedWorkspace } from "./WorkspaceImport";
+import { useUpdates } from "./useUpdates";
 import WorkspaceExport from "./WorkspaceExport";
 import BrandLogo from "./BrandLogo";
 import ProviderIcon from "./ProviderIcon";
@@ -76,7 +77,10 @@ export default function App() {
     tab = current.kind === "remote" ? current : undefined,
     connection = connections.find((c) => c.id === tab?.connectionId);
   const notify = useCallback((message: string) => setToast(message), []);
-  const closeSettings = useCallback(() => setSettings(false), []),
+  const updates = useUpdates(notify);
+  const closeSettings = useCallback(() => {
+      if (!updates.installing) setSettings(false);
+    }, [updates.installing]),
     closeConnect = useCallback(() => setConnectOpen(false), []);
   useDialogFocus(settings, ".settings-modal", closeSettings);
   useDialogFocus(connectOpen, ".connection-modal", closeConnect);
@@ -460,7 +464,7 @@ export default function App() {
           <ShieldCheck size={13} />
           Credentials stay on your device
           <span className="status-separator" />
-          <span>v0.8.1</span>
+          <span>v0.9.0</span>
         </div>
       </footer>
       {workspaceOpen && (
@@ -512,7 +516,8 @@ export default function App() {
               </div>
               <button
                 className="icon-button"
-                onClick={() => setSettings(false)}
+                onClick={closeSettings}
+                disabled={updates.installing}
                 aria-label="Close settings"
               >
                 <X size={20} />
@@ -526,6 +531,50 @@ export default function App() {
                 <ThemePicker />
               </div>
             </div>
+            {native && (
+              <div className="settings-row">
+                <Download size={19} />
+                <div>
+                  <strong>Software updates</strong>
+                  <label className="update-option">
+                    <input
+                      type="checkbox"
+                      checked={updates.automatic}
+                      onChange={(e) => updates.toggle(e.target.checked)}
+                    />
+                    Check GitHub for updates at startup
+                  </label>
+                  <p role="status">{updates.status}</p>
+                  {updates.available ? (
+                    <>
+                      <p>
+                        Finish transfers first. Installing may restart S3Dock
+                        and close connections.
+                      </p>
+                      <button
+                        className="button"
+                        disabled={
+                          updates.installing ||
+                          transfer.busy ||
+                          activeTransfers > 0
+                        }
+                        onClick={() => void updates.install()}
+                      >
+                        Install v{updates.available.version}
+                      </button>
+                    </>
+                  ) : (
+                    <button
+                      className="button"
+                      disabled={updates.checking || updates.installing}
+                      onClick={() => void updates.checkNow()}
+                    >
+                      Check for updates
+                    </button>
+                  )}
+                </div>
+              </div>
+            )}
             <FileColorSettings />
             <div className="settings-row">
               <Download size={19} />
@@ -534,7 +583,7 @@ export default function App() {
                 <p>Save your connected providers and buckets to a .3am file.</p>
                 <button
                   className="button"
-                  disabled={!canExport}
+                  disabled={!canExport || updates.installing}
                   onClick={() => {
                     setSettings(false);
                     setExportOpen(true);
@@ -584,7 +633,7 @@ export default function App() {
               <Info size={19} />
               <div>
                 <strong>
-                  Version 0.8.1 · {native ? "Tauri desktop" : "Browser preview"}
+                  Version 0.9.0 · {native ? "Tauri desktop" : "Browser preview"}
                 </strong>
                 <p>
                   Connections and credentials are session-only. Azure Blob and
@@ -595,6 +644,7 @@ export default function App() {
             {connection && (
               <button
                 className="button"
+                disabled={updates.installing}
                 onClick={() => {
                   setSettings(false);
                   void disconnectCurrent().catch((e) => notify(String(e)));
